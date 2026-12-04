@@ -10,6 +10,7 @@ MODULES.push({
 <tr><th>1</th><td>(1, 0)</td><td>(0, 1)</td><td>(0, 0)</td></tr>
 <tr><th>2</th><td>(0, 0)</td><td>(1, 0)</td><td>(0, 1)</td></tr>
 <tr><th>3</th><td>(0, 1)</td><td>(0, 0)</td><td>(1, 0)</td></tr></table>
+<p class="muted small">Each cell is (row player's payoff, column player's payoff). The numbers are just “win = 1, nothing = 0”: the row player wins on the diagonal, the column player wins one step to the right (wrapping around). The two never win in the same cell, so someone always wants to switch.</p>
 <p>The unique Nash equilibrium is for both players to mix (1/3, 1/3, 1/3). Yet fictitious play cycles through six cells, and each run lasts longer than the previous one (roughly geometrically). The empirical frequencies keep swinging and never settle.</p>
 <p>The deeper lesson came later. Hart &amp; Mas-Colell (2003) proved that <b>uncoupled</b> dynamics (each player's rule depends only on its own payoffs) cannot be guaranteed to converge to Nash equilibrium in all games. Non-convergence is not a bug of one rule; it is built into the problem.</p>`,
       widget: "shapley", labName: "Fictitious play in Shapley's game",
@@ -99,6 +100,14 @@ $$u_i(t+1) = u_i + \alpha(a-c)\,u_i\,(1 - 2u_i - u_j)$$
       ] },
     { id: "m7l2", title: "Stability analysis: the exact threshold",
       body: R`<p>Differentiate the map at the Nash point $q^* = (a-c)/(3b)$. Using $a - c - 2bq^* - bq^* = 0$:</p>
+<div class="derive"><h4>Step by step: the Jacobian entries</h4>
+<p>Firm 1's map is $F_1 = q_1 + \alpha q_1(a - c - 2bq_1 - bq_2)$.</p>
+<ol><li>$\partial F_1/\partial q_1 = 1 + \alpha(a - c - 2bq_1 - bq_2) + \alpha q_1(-2b)$ (product rule).</li>
+<li>At Nash the bracket is zero, so $\partial F_1/\partial q_1 = 1 - 2\alpha b q^*$.</li>
+<li>$\partial F_1/\partial q_2 = \alpha q_1(-b) = -\alpha b q^*$ at Nash.</li>
+<li>Firm 2 is the mirror image, which gives the matrix below.</li>
+<li>Since $bq^* = (a-c)/3$, write $g = \alpha(a-c)$: then $2\alpha bq^* = 2g/3$ and $\alpha bq^* = g/3$.</li></ol>
+<p>Check with $g = 1.5$: $J^* = \begin{pmatrix}0 & -0.5\\ -0.5 & 0\end{pmatrix}$, whose eigenvalues are $\pm 0.5$; the formulas below give $1 - 1.5 = -0.5$ and $1 - 0.5 = 0.5$. ✓</p></div>
 $$J^* = I + \alpha q^*\begin{pmatrix}-2b & -b\\ -b & -2b\end{pmatrix}$$
 <p>The matrix $\begin{pmatrix}-2b & -b\\ -b & -2b\end{pmatrix}$ has eigenvalues $-3b$ (direction $(1,1)$: both firms move together) and $-b$ (direction $(1,-1)$: firms move oppositely). With $\alpha q^* b = \alpha(a-c)/3$:</p>
 $$\lambda_1 = 1 - \alpha(a-c), \qquad \lambda_2 = 1 - \frac{\alpha(a-c)}{3}$$
@@ -141,6 +150,47 @@ $$\boxed{\ \alpha\,(a-c) < 2\ }$$
       quiz: [
         { q: "A return map that forms a thin curve while the time series looks irregular suggests…", options: ["Random noise", "Deterministic chaos", "A fixed point", "A bug"], a: 1, why: "Structure in the return map reveals the deterministic rule behind the irregularity." },
         { q: "The practical lesson of the Cournot learning model is…", options: ["Markets are always stable", "Aggressive adjustment alone can create volatility without external shocks", "Firms should never learn", "Prices are random"], a: 1, why: "Instability comes from the learning speed itself." }
+      ] },
+    { id: "m7l5", title: "Where the numbers come from: a, b, c and α from real data",
+      body: R`<p>The simulators use tidy numbers like $a - c = 1$ and $\alpha = 2.7$. In a paper, a reviewer will ask: <b>where do your parameters come from?</b> This lesson shows how to get every number of the Cournot learning model from data, using two resorts in Boracay as the example. (The figures are illustrative; in a real study they come from records.)</p>
+<div class="derive"><h4>Step 1: the demand line, a and b</h4>
+<p>You need two observations of the market: the total sold and the price it fetched. Suppose on low-season nights the two resorts together sold <b>400</b> room-nights at <b>₱6,000</b>, and on busier nights <b>600</b> at <b>₱5,000</b>.</p>
+<p>The slope is the price drop per extra unit sold:</p>
+$$b = \frac{6000 - 5000}{600 - 400} = \frac{1000}{200} = 5\ \text{pesos per room-night}$$
+<p>The top price $a$ is where the line meets zero quantity. From $p = a - bQ$ at observation A:</p>
+$$a = p + bQ = 6000 + 5 \times 400 = 8000\ \text{pesos}$$
+<p>With more than two observations, fit the line $p = a - bQ$ by least squares instead.</p></div>
+<div class="derive"><h4>Step 2: the unit cost c</h4>
+<p>$c$ is the cost of <b>one more</b> room-night (cleaning, laundry, utilities, staff hours), not the average cost including the building. From the resorts' accounts, say $c = 2000$. Then</p>
+$$a - c = 8000 - 2000 = 6000\ \text{pesos}$$</div>
+<div class="derive"><h4>Step 3: the equilibrium, as a check</h4>
+$$q^* = \frac{a-c}{3b} = \frac{6000}{15} = 400\ \text{each},\qquad p^* = a - 2b\,q^* = 8000 - 4000 = 4000$$
+<p>Profit at Nash: $(4000 - 2000) \times 400 = ₱800{,}000$ per night each. If these numbers are far from what the resorts actually earn, the model or the data needs another look before going further.</p></div>
+<div class="derive"><h4>Step 4: the learning speed α</h4>
+<p>The learning rule says the <b>relative</b> change in output equals $\alpha$ times the marginal profit:</p>
+$$\frac{q_i(t+1) - q_i(t)}{q_i(t)} = \alpha\,\big(a - c - 2b\,q_i - b\,q_j\big)$$
+<p>One season resort 1 offered <b>300</b> room-nights and resort 2 offered <b>350</b>. Resort 1's marginal profit was</p>
+$$6000 - 2(5)(300) - 5(350) = 6000 - 3000 - 1750 = 1250\ \text{pesos}$$
+<p>Positive, so adding rooms paid. Next season resort 1 offered <b>330</b>, a relative change of $30/300 = 0.10$. So</p>
+$$\alpha = \frac{0.10}{1250} = 0.00008\ \text{per peso}$$
+<p>With many seasons, regress the relative change $g_t$ on the marginal profit $m_t$ through the origin: $\hat\alpha = \sum_t m_t g_t \big/ \sum_t m_t^2$, and report its confidence interval.</p></div>
+<div class="derive"><h4>Step 5: the one number that matters</h4>
+$$\alpha(a-c) = 0.00008 \times 6000 = 0.48$$
+<p>$\alpha$ is “per peso” and $a - c$ is in pesos, so the product has <b>no units</b>. That is why the simulators can use $a - c = 1$: any market with the same $\alpha(a-c)$ behaves the same. Here $0.48 < 2$, so the resorts converge. The eigenvalues are $\lambda_1 = 1 - 0.48 = 0.52$ and $\lambda_2 = 1 - 0.16 = 0.84$, so a disturbance shrinks to about 84% of its size each season.</p>
+<p>The largest stable learning speed for this market is $\alpha < 2/6000 \approx 0.00033$ per peso. A resort that reacted <b>more than about 4 times</b> as strongly would start a boom-and-bust cycle.</p></div>
+<p><b>Five rules for parameters in your papers</b></p>
+<ol><li>State the <b>units</b> of every parameter (pesos, room-nights, per season).</li>
+<li>Report the <b>dimensionless</b> combination ($\alpha(a-c)$ here); it is what decides the dynamics.</li>
+<li>Estimate from <b>many periods</b>, not one, and give a range.</li>
+<li>Run the analysis at the <b>low and high ends</b> of that range: does the regime change?</li>
+<li>Label <b>illustrative</b> numbers clearly, and say how a practitioner would get the real ones.</li></ol>
+<p>The <b>Model builder</b> below does Steps 1–5 for any inputs and then simulates your market. Try the three examples: calm resorts, over-reacting rice mills and chaotic pricing software.</p>`,
+      widget: "builder", labName: "Model builder: from market data to α(a − c)",
+      formulas: [{ name: "Demand slope from two observations", tex: R`b=\frac{p_A-p_B}{Q_B-Q_A},\quad a=p_A+bQ_A` }, { name: "Learning speed from one observed round", tex: R`\alpha=\frac{\big(q_i(t+1)-q_i(t)\big)/q_i(t)}{a-c-2bq_i-bq_j}` }, { name: "Learning speed by regression", tex: R`\hat\alpha=\frac{\sum_t m_t g_t}{\sum_t m_t^2}` }, { name: "Largest stable learning speed", tex: R`\alpha_{\max}=\frac{2}{a-c}` }],
+      quiz: [
+        { q: "Two observations: 400 units sold at ₱6,000 and 600 at ₱5,000. What is the slope b?", options: ["2", "5", "10", "200"], a: 1, why: R`$b = 1000/200 = 5$ pesos per unit.` },
+        { q: R`Why does the product $\alpha(a-c)$ have no units?`, options: ["Because α is a probability", R`$\alpha$ is per peso and $a-c$ is in pesos, so the pesos cancel`, "Because a and c are prices that cancel", "It does have units"], a: 1, why: "Dimensionless numbers are what decide the dynamics, so any market with the same value behaves the same." },
+        { q: "A firm's output went from 600 to 666 while its marginal profit was ₱50. What is α?", options: ["0.0022", "0.11", "66", "0.02"], a: 0, why: R`Relative change $66/600 = 0.11$; $\alpha = 0.11/50 = 0.0022$.` }
       ] }
   ]
 });
@@ -175,7 +225,14 @@ $$\lambda \ \to\ (1-\kappa)\lambda + \kappa$$
 $$\kappa_{\min} = 1 - \frac{2}{\alpha(a-c)}$$
 <p><b>Fastest convergence.</b> The convergence rate is $\max(|\lambda_1|, |\lambda_2|)$. It is smallest when $\lambda_1 = -\lambda_2$, which gives $(1-\kappa)\alpha(a-c) = 3/2$ and rate $0.5$:</p>
 $$\kappa^{*} = 1 - \frac{1.5}{\alpha(a-c)}$$
-<p>Example: chaotic firms with $\alpha(a-c) = 2.7$ need $\kappa > 0.26$; the fastest choice is $\kappa^* \approx 0.44$.</p>
+<div class="derive"><h4>Step by step: where 3/2 and the rate 0.5 come from</h4>
+<p>Let $g = (1-\kappa)\alpha(a-c)$, the effective learning speed. The two eigenvalues are $\lambda_1 = 1 - g$ and $\lambda_2 = 1 - g/3$.</p>
+<ol><li>For small $g$, $\lambda_2$ is the larger in size. As $g$ grows, $\lambda_1$ becomes negative and its size grows.</li>
+<li>The worst of the two is smallest when they are equal in size and opposite in sign: $1 - g = -(1 - g/3)$.</li>
+<li>So $2 = g + g/3 = 4g/3$, giving $g = 3/2$.</li>
+<li>Then $\lambda_1 = -0.5$ and $\lambda_2 = 0.5$: the deviation halves every round.</li>
+<li>Solve $(1-\kappa)\alpha(a-c) = 1.5$ for $\kappa$: $\kappa^* = 1 - 1.5/(\alpha(a-c))$.</li></ol></div>
+<p>Example: chaotic firms with $\alpha(a-c) = 2.7$ need $\kappa > 1 - 2/2.7 \approx 0.26$; the fastest choice is $\kappa^* = 1 - 1.5/2.7 \approx 0.44$.</p>
 <p>In the simulator, set α = 2.7 (chaos), then raise κ. Watch the outcome change from chaos to cycles to convergence exactly when $(1-\kappa)\alpha$ drops below 2.</p>`,
       widget: "cournot", widgetOpts: { alpha: 2.7, control: true }, labName: "Inertia control of chaotic Cournot learning",
       formulas: [{ name: "Inertia (relaxation) control", tex: R`q(t+1)=(1-\kappa)F\big(q(t)\big)+\kappa q(t)` }, { name: "Eigenvalue shift", tex: R`\lambda\to(1-\kappa)\lambda+\kappa` }, { name: "Minimum stabilizing inertia", tex: R`\kappa_{\min}=1-\frac{2}{\alpha(a-c)}` }, { name: "Fastest-convergence inertia", tex: R`\kappa^*=1-\frac{1.5}{\alpha(a-c)}` }],
@@ -191,6 +248,13 @@ $$x(t+1) = f\big(x(t)\big) + K\big(x(t) - x(t-1)\big)$$
 $$\lambda^2 - (s+K)\lambda + K = 0$$
 <p>The Jury conditions give stability when $K < 1$ and $1 + s + 2K > 0$. For the logistic map, $s = 2 - r$, so the window is</p>
 $$\frac{r-3}{2} < K < 1$$
+<div class="derive"><h4>Step by step: the stability window</h4>
+<p>For $\lambda^2 + c_1\lambda + c_0 = 0$ the Jury conditions are $c_0 < 1$, $1 + c_1 + c_0 > 0$ and $1 - c_1 + c_0 > 0$. Here $c_1 = -(s + K)$ and $c_0 = K$.</p>
+<ol><li>$c_0 < 1$ gives $K < 1$.</li>
+<li>$1 - (s + K) + K = 1 - s > 0$ gives $s < 1$. True for the logistic map when $r > 1$, since $s = 2 - r$.</li>
+<li>$1 + (s + K) + K = 1 + s + 2K > 0$ gives $K > -(1 + s)/2$.</li>
+<li>With $s = 2 - r$: $K > -(3 - r)/2 = (r - 3)/2$.</li>
+<li>Example $r = 3.8$: $s = -1.8$, so $0.4 < K < 1$. Without control ($K = 0$) the slope $-1.8$ is outside $(-1, 1)$, so the fixed point is unstable.</li></ol></div>
 <p>For $r = 3.8$ (chaos), any $K$ between 0.4 and 1 stabilizes the hidden fixed point in theory; in practice the basin of attraction is limited, so values near the low end work best from a chaotic start.</p>
 <p><b>OGY</b> (Ott, Grebogi &amp; Yorke 1990) instead waits until the chaotic trajectory comes close to the target orbit, then applies a tiny, computed change to a parameter to push it onto the stable direction. It needs a local model (Jacobian) but very small inputs.</p>`,
       widget: "dfc", labName: "Delayed feedback control of chaos",
@@ -207,6 +271,12 @@ $$\frac{r-3}{2} < K < 1$$
 <tr><td>Alternating GDA</td><td>$x' = x - \eta y,\ y' = y + \eta x'$</td><td>Cycles (bounded, no convergence)</td></tr>
 <tr><td><b>Extragradient</b> (Korpelevich 1976)</td><td>Take a trial step, then update using the gradient at the trial point</td><td class="good">Converges</td></tr>
 <tr><td><b>Optimistic GDA</b> (Daskalakis et al. 2018)</td><td>$x' = x - 2\eta\nabla_t + \eta\nabla_{t-1}$</td><td class="good">Converges</td></tr></table>
+<div class="derive"><h4>Step by step: why GDA spirals out by √(1 + η²)</h4>
+<ol><li>The gradients of $f = xy$ are $\partial f/\partial x = y$ and $\partial f/\partial y = x$.</li>
+<li>Simultaneous GDA: $x' = x - \eta y$, $y' = y + \eta x$.</li>
+<li>Write $z = x + iy$. Then $z' = (x - \eta y) + i(y + \eta x) = (1 + i\eta)z$.</li>
+<li>So each step multiplies the distance $|z|$ by $|1 + i\eta| = \sqrt{1 + \eta^2} > 1$.</li>
+<li>Example $\eta = 0.1$: factor $\sqrt{1.01} \approx 1.005$; after 300 steps $1.005^{300} \approx 4.4$, so a start at distance 1.414 ends near 6.3.</li></ol></div>
 <p>Control-theory view: optimism uses the previous gradient as a <b>predictor</b> (like adding derivative action), which cancels the phase lag that causes rotation. These ideas came from optimization and are now standard in GAN training and multi-agent RL.</p>`,
       widget: "gda", labName: "Min-max learning: GDA vs extragradient vs optimism",
       formulas: [{ name: "Extragradient", tex: R`\hat z = z - \eta\,\omega(z),\qquad z' = z-\eta\,\omega(\hat z)` }, { name: "Optimistic gradient", tex: R`z(t+1)=z(t)-2\eta\,\omega\big(z(t)\big)+\eta\,\omega\big(z(t-1)\big)` }, { name: "GDA radius growth (bilinear game)", tex: R`\|z(t+1)\|=\sqrt{1+\eta^2}\,\|z(t)\|` }],
@@ -243,6 +313,13 @@ $$p_i(t+1) = \frac{\gamma}{\text{SINR}_i(t)}\,p_i(t)$$
 $$p_i(t+1) = (1-\beta)p_i + \beta\,\frac{\gamma}{\text{SINR}_i}\,p_i$$
 <p>For two symmetric links with cross-gain $g$, the eigenvalues are $1 - \beta \pm \beta\gamma g$, so the update is stable only if</p>
 $$\beta < \frac{2}{1 + \gamma g}$$
+<div class="derive"><h4>Step by step: target power and eigenvalues</h4>
+<p>Normalize own-link gains to 1, noise to $N$. Then $\text{SINR}_1 = p_1/(g\,p_2 + N)$.</p>
+<ol><li>Substitute: $\frac{\gamma}{\text{SINR}_1}p_1 = \gamma(g\,p_2 + N)$, so the update is $p_1' = (1-\beta)p_1 + \beta\gamma(g\,p_2 + N)$. It is linear!</li>
+<li>Fixed point with $p_1 = p_2 = p^*$: $p^* = \gamma(g p^* + N)$, so $p^* = \gamma N/(1 - \gamma g)$. It is positive only if $\gamma g < 1$: that is the <b>feasibility</b> condition.</li>
+<li>The update matrix is $\begin{pmatrix}1-\beta & \beta\gamma g\\ \beta\gamma g & 1-\beta\end{pmatrix}$, with eigenvalues $1 - \beta \pm \beta\gamma g$ (directions $(1,1)$ and $(1,-1)$).</li>
+<li>The binding one is $1 - \beta - \beta\gamma g > -1$, i.e. $\beta(1 + \gamma g) < 2$.</li>
+<li>Example (the simulator's defaults): $\gamma = 3$ (about 4.8 dB), $g = 0.08$, $N = 0.1$: $p^* = 0.3/0.76 \approx 0.395$ and $\beta < 2/1.24 \approx 1.61$.</li></ol></div>
 <p>Too aggressive a gain produces <b>power oscillations</b> (a flip bifurcation), the same overshooting mechanism as in Cournot learning. With nonlinear rate-based utilities and many users, the door opens to cycles and chaos: a rich and under-explored area for you.</p>`,
       widget: "power", labName: "Wireless power control: gain and oscillation",
       formulas: [{ name: "Foschini–Miljanic power control", tex: R`p_i(t+1)=\frac{\gamma}{\mathrm{SINR}_i(t)}p_i(t)` }, { name: "Gain-relaxed power control", tex: R`p_i(t+1)=(1-\beta)p_i+\beta\frac{\gamma}{\mathrm{SINR}_i}p_i` }, { name: "Stability bound (2 symmetric links)", tex: R`\beta<\frac{2}{1+\gamma g}` }],

@@ -556,12 +556,115 @@ var W = (function () {
     draw();
   }
 
-  var REG = { logistic: logistic, stability: stability, bifurc: bifurc, cournot: cournot, simplex: simplex, sato: sato, shapley: shapley, dfc: dfc, gda: gda, power: power };
+  // ---------- 11. Model builder: from market data to α(a − c) and a prediction ----------
+  var BUILD = {
+    resort: { name: "Two Boracay resorts (room-nights)", unit: "room-nights", per: "per night", q1: 400, p1: 6000, q2: 600, p2: 5000, c: 2000, o1: 300, o2: 350, o1n: 330 },
+    rice: { name: "Two rice mills (sacks per day)", unit: "sacks", per: "per day", q1: 1000, p1: 2400, q2: 1400, p2: 2200, c: 1900, o1: 600, o2: 700, o1n: 666 },
+    bots: { name: "Two online sellers using pricing software (units per day)", unit: "units", per: "per day", q1: 200, p1: 1500, q2: 300, p2: 1300, c: 1000, o1: 120, o2: 160, o1n: 156 }
+  };
+  function builder(el, o) {
+    var key = o.preset || "resort", g = JSON.parse(JSON.stringify(BUILD[key]));
+    el.appendChild(select("Example", Object.keys(BUILD).map(function (k) { return [k, BUILD[k].name]; }), key, function (v) { key = v; g = JSON.parse(JSON.stringify(BUILD[v])); buildForm(); draw(); }));
+    var FIELDS = [
+      ["Step 1: two observations of the market (total sold and the price it fetched)", [["q1", "Total sold, observation A"], ["p1", "Price at A (₱)"], ["q2", "Total sold, observation B"], ["p2", "Price at B (₱)"]]],
+      ["Step 2: cost of one more unit", [["c", "Unit cost c (₱)"]]],
+      ["Step 3: one round of learning you observed", [["o1", "Firm 1 output this round"], ["o2", "Firm 2 output this round"], ["o1n", "Firm 1 output next round"]]]
+    ];
+    var form = h("div"), out = h("div", { class: "winfo" }), c1 = chartBox(), inf = info();
+    el.appendChild(form); el.appendChild(out); el.appendChild(c1); el.appendChild(inf);
+    function buildForm() {
+      form.innerHTML = "";
+      FIELDS.forEach(function (grp) {
+        form.appendChild(h("div", { class: "wtitle" }, grp[0]));
+        var row = h("div", { class: "vgrid" });
+        grp[1].forEach(function (f) {
+          var cell = h("label", { class: "vcell" }, "<span>" + f[1] + "</span>");
+          cell.appendChild(numInput(g[f[0]], function (x) { g[f[0]] = x; draw(); }));
+          row.appendChild(cell);
+        });
+        form.appendChild(row);
+      });
+    }
+    function sig(x) { return String(Number(x.toPrecision(3))); }
+    function n0(x) { return Math.round(x).toLocaleString("en-US"); }
+    function draw() {
+      var b = (g.p1 - g.p2) / (g.q2 - g.q1), a = g.p1 + b * g.q1, ac = a - g.c;
+      if (!(b > 0) || !(ac > 0)) { out.innerHTML = pill("bad", "Check the inputs") + " Price must fall as more is sold (b &gt; 0), and the top price a must be above the cost c."; c1.innerHTML = ""; inf.innerHTML = ""; return; }
+      var qs = ac / (3 * b), ps = a - 2 * b * qs, prof = (ps - g.c) * qs;
+      var mp = ac - 2 * b * g.o1 - b * g.o2, rel = (g.o1n - g.o1) / g.o1, al = rel / mp, G = al * ac;
+      var rows = "<div class='scroll'><table class='tbl small'><tr><th>Quantity</th><th>Working</th><th>Value</th></tr>" +
+        "<tr><td>Slope b</td><td>(" + n0(g.p1) + " − " + n0(g.p2) + ") ÷ (" + n0(g.q2) + " − " + n0(g.q1) + ")</td><td><b>" + fmt(b, 4) + "</b> ₱ per " + g.unit.replace(/s$/, "") + "</td></tr>" +
+        "<tr><td>Top price a</td><td>" + n0(g.p1) + " + " + fmt(b, 4) + " × " + n0(g.q1) + "</td><td><b>₱" + n0(a) + "</b></td></tr>" +
+        "<tr><td>Margin a − c</td><td>" + n0(a) + " − " + n0(g.c) + "</td><td><b>₱" + n0(ac) + "</b></td></tr>" +
+        "<tr><td>Nash output q*</td><td>(a − c) ÷ 3b</td><td><b>" + fmt(qs, 1) + "</b> " + g.unit + " each</td></tr>" +
+        "<tr><td>Nash price p*</td><td>a − 2b·q*</td><td><b>₱" + n0(ps) + "</b></td></tr>" +
+        "<tr><td>Profit at Nash</td><td>(p* − c) × q*</td><td><b>₱" + n0(prof) + "</b> " + g.per + " each</td></tr>" +
+        "<tr><td>Marginal profit this round</td><td>(a − c) − 2b·" + n0(g.o1) + " − b·" + n0(g.o2) + "</td><td><b>₱" + fmt(mp, 2) + "</b> per extra " + g.unit.replace(/s$/, "") + "</td></tr>" +
+        "<tr><td>Relative change of output</td><td>(" + n0(g.o1n) + " − " + n0(g.o1) + ") ÷ " + n0(g.o1) + "</td><td><b>" + fmt(rel, 4) + "</b></td></tr>" +
+        "<tr><td>Learning speed α</td><td>relative change ÷ marginal profit</td><td><b>" + sig(al) + "</b> per peso</td></tr>" +
+        "<tr><td><b>α(a − c)</b></td><td>" + sig(al) + " × " + n0(ac) + "</td><td><b>" + fmt(G, 3) + "</b> (no units)</td></tr></table></div>";
+      out.innerHTML = rows;
+      if (!(isFinite(G)) || Math.abs(mp) < 1e-9) { out.innerHTML += pill("bad", "Marginal profit is zero") + " Firm 1 is already at its best response, so this round says nothing about α. Use a round where output was away from equilibrium."; c1.innerHTML = ""; inf.innerHTML = ""; return; }
+      if (G <= 0) { out.innerHTML += pill("bad", "α is not positive") + " The firm moved against its profit signal. Gradient learning assumes it moves uphill; check the data or use several rounds."; c1.innerHTML = ""; inf.innerHTML = ""; return; }
+      var u0 = [b * g.o1 / ac, b * g.o2 / ac], r = cournotRun(G, 0, 0, 80, u0), R = cournotRun(G, 0, 400, 400, u0);
+      var sc = ac / b, p1 = r.series.map(function (u, i) { return [i + 1, u[0] * sc]; }), p2 = r.series.map(function (u, i) { return [i + 1, u[1] * sc]; });
+      p1.unshift([0, g.o1]); p2.unshift([0, g.o2]);
+      put(c1, lineChart({ xMin: 0, xMax: 80, yMin: 0, yMax: Math.max(qs * 1.4, 1.15 * Math.max.apply(null, p1.concat(p2).map(function (x) { return x[1]; }))), xLabel: "round", yLabel: g.unit, hlines: [{ y: qs, color: "var(--good)" }],
+        series: [{ name: "firm 1", pts: p1 }, { name: "firm 2", pts: p2, color: "var(--c2)", dash: "5 3" }, { name: "Nash q* = " + fmt(qs, 1), pts: [], color: "var(--good)" }] }));
+      var l1 = 1 - G, l2 = 1 - G / 3, uniq = {}; if (R.ok) R.series.slice(-64).forEach(function (q) { uniq[q[0].toFixed(5)] = 1; }); var per = Object.keys(uniq).length;
+      var status = !R.ok ? pill("bad", "collapse: learning breaks down") : G < 2 ? pill("good", "converges to Nash") : R.res.le > 0.005 ? pill("bad", "chaotic") : pill("mid", "oscillates, period " + (per <= 32 ? per : "long"));
+      inf.innerHTML = "Eigenvalues at Nash: λ₁ = 1 − α(a − c) = <b>" + fmt(l1, 3) + "</b>, λ₂ = 1 − α(a − c)/3 = <b>" + fmt(l2, 3) + "</b>. Stability needs α(a − c) &lt; 2: " + fmt(G, 3) + (G < 2 ? " &lt; 2 ✓" : " ≥ 2 ✗") +
+        "<br>Prediction: " + status + (G < 2 ? " · deviations shrink to about " + fmt(Math.max(Math.abs(l1), Math.abs(l2)) * 100, 0) + "% of their size each round." : " · inertia κ above <b>" + fmt(1 - 2 / G, 3) + "</b> would stabilize it (fastest at κ = " + fmt(Math.max(0, 1 - 1.5 / G), 3) + ").") +
+        "<br>Largest stable α for this market: 2 ÷ (a − c) = <b>" + sig(2 / ac) + "</b> per peso." +
+        "<br><span class='muted'>One observed round gives only a rough α. With many rounds, estimate it by regression (see the lesson) and try the low and high ends of its range here.</span>";
+    }
+    buildForm(); draw();
+  }
+
+  // Where the default numbers of each simulator come from (shown under the simulator).
+  var WHY = {
+    logistic: "<b>x(t)</b> is a share between 0 and 1 (for example a population as a fraction of its maximum, or the share of players choosing an action). <b>r</b> is the growth rate per step; the range 2.5 to 4 shows the whole route to chaos, and x stays between 0 and 1 only while r ≤ 4. " +
+      "The quick buttons are textbook values: 2.8 (fixed point x* = 1 − 1/2.8 ≈ 0.643), 3.2 (period 2), 3.5 (period 4) and 3.9 (chaos). The second run starts <b>0.000001</b> higher, a typical size of a rounding or measurement error. " +
+      "The Lyapunov exponent averages ln|r(1 − 2x)| (the slope of the map) over 4,000 steps after a 500-step warm-up.",
+    stability: "The default matrix J = [[0.9, −0.4], [0.3, 0.8]] has trace 1.7 and determinant 0.9·0.8 − (−0.4)(0.3) = 0.84. The eigenvalues are 0.85 ± 0.343i, with modulus √0.84 ≈ 0.917 &lt; 1: a slowly decaying oscillation, a typical picture of learning that converges while overshooting. " +
+      "The deviation starts at z(0) = (1, 0.5), an arbitrary small push away from equilibrium. Raise J22 to 1.0 and the determinant becomes 0.9 + 0.12 = 1.02: the modulus passes 1 and the oscillation grows.",
+    bifurc: "<b>Logistic map:</b> each r is run from x = 0.3; the first 400 steps are thrown away as transient and the next 120 values are plotted. λ is averaged over 300 steps. " +
+      "<b>Cournot model:</b> the normalized market a − c = 1, b = 1 (so q* = 1/3), started at (0.30, 0.36), slightly unequal so the firms do not move in lock-step. Same 400-step transient. Because only α(a − c) matters, the horizontal axis reads the same for any real market once you multiply α by a − c.",
+    cournot: "<b>a − c = 1, b = 1</b> is the normalized market: output is measured in units of (a − c)/b, so the Nash output is 1/3 and any real market looks the same once you use α(a − c) as the learning speed (see the lesson “Where the numbers come from”). " +
+      "The quick buttons 1.5, 2.2, 2.5 and 2.7 sit in the four regimes: convergence (&lt; 2), 2-cycle, longer cycle, chaos (≈ 2.58 to 2.83). The firms start around 1/3, a small distance apart (set by the slider), so you see the dynamics near equilibrium. " +
+      "The outcome label uses a 400-round warm-up and 400 rounds for the Lyapunov exponent. Build a real market in the <b>Model builder</b> (Module 7, lesson 5).",
+    simplex: "Payoffs: <b>win +1, lose −1, tie ε</b>, the standard Rock–Paper–Scissors scores, with ε letting you reward (ε &gt; 0) or penalize (ε &lt; 0) a draw. ε = 0 is the classic zero-sum game. " +
+      "The population starts at (0.6, 0.3, 0.1): an uneven mix, far enough from (1/3, 1/3, 1/3) to see the motion clearly. The replicator is solved with RK4 (step 0.02, 4,000 steps); MWU takes 1,500 steps, starting with step size η = 0.1.",
+    sato: "The game and the values εx = 0.5, εy = −0.5 come from Sato, Akiyama &amp; Farmer (2002); ε is each player's payoff for a tie. " +
+      "X starts at (0.5, 0.01, 0.49), rarely playing Paper, and Y at (0.5, 0.25, 0.25): an uneven start away from the centre, where orbits can wander. " +
+      "Two runs start 0.0000001 apart; every 1 time unit their gap is measured, logged and reset (renormalized), over 400 time units with RK4 step 0.02. The exponent is a finite-time estimate: a longer run gives a more reliable value.",
+    shapley: "In Shapley's game the payoffs are <b>1 or 0</b>: each player wins (1) in exactly one cell of each row or column, and the cells where the row player wins are different from those where the column player wins, so nobody can be happy at the same time. " +
+      "Play starts with player 1 having played action 1 once and player 2 action 2 once. Ties are broken toward the lower-numbered action.",
+    dfc: "<b>r = 3.8</b> puts the logistic map in its chaotic range. <b>K = 0.5</b> lies inside the window (r − 3)/2 = 0.4 &lt; K &lt; 1, near its low end, which works best from a chaotic start. " +
+      "The control is switched on at <b>t = 40</b> so you first see 40 steps of uncontrolled chaos. Both x(0) and x(−1) start at 0.3. The control effort is u(t) = K·(x(t) − x(t−1)).",
+    gda: "f(x, y) = x·y is the simplest zero-sum game with a single equilibrium at (0, 0), used in many papers on GAN training. Start (1, 1) is distance √2 ≈ 1.414 from Nash. " +
+      "η = 0.1 is a typical small step: even then simultaneous GDA grows the distance by √(1 + 0.01) ≈ 1.005 per step, so after 300 steps it is 1.414 × 1.005³⁰⁰ ≈ 6.3 (the chart caps at 6).",
+    power: "Units are normalized: own-link gain 1, receiver noise <b>0.1</b>, power cap <b>10</b>. <b>γ = 3</b> is a target SINR of about 4.8 dB. <b>Cross-gain 0.08</b> means the interfering link is about 11 dB weaker than your own link. " +
+      "So the target power is p* = γ·noise ÷ (1 − γg) = 0.3 ÷ 0.76 ≈ 0.395, and the stable-gain limit is 2 ÷ (1 + 0.24) ≈ 1.61. The radios start unequal, at 1 and 0.2.",
+    builder: "The three examples use <b>illustrative</b> numbers chosen to land in three regimes: the resorts are calm (α(a − c) ≈ 0.48), the rice mills over-react into a 2-cycle (2.2) and the pricing software is chaotic (2.7). " +
+      "In a real study: the two (quantity, price) points come from sales records or a demand regression, the unit cost from accounts, and α from many rounds of output data. Replace every number with your own."
+  };
+  function whyBox(html, title) {
+    var d = h("details", { class: "numsrc" });
+    d.appendChild(h("summary", null, title || "ⓘ Where do the default numbers come from?"));
+    d.appendChild(h("div", { class: "whybody" }, html));
+    return d;
+  }
+
+  var REG = { builder: builder, logistic: logistic, stability: stability, bifurc: bifurc, cournot: cournot, simplex: simplex, sato: sato, shapley: shapley, dfc: dfc, gda: gda, power: power };
 
   return {
     mount: function (name, el, opts) {
       if (!REG[name]) return;
-      try { REG[name](el, opts || {}); } catch (e) { el.innerHTML = "<p class='bad'>This interactive part could not load: " + e.message + "</p>"; }
+      try {
+        REG[name](el, opts || {});
+        if (WHY[name]) el.appendChild(whyBox(WHY[name]));
+      } catch (e) { el.innerHTML = "<p class='bad'>This interactive part could not load: " + e.message + "</p>"; }
     },
     lineChart: lineChart, barChart: barChart, h: h, fmt: fmt
   };

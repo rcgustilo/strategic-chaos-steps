@@ -116,7 +116,13 @@ $$\pi_i = q_i\big(a - b(q_1+q_2) - c\big)$$
 $$q_i = BR(q_j) = \frac{a - c - b\,q_j}{2b}$$
 <p>Solving both best responses together gives the Nash equilibrium</p>
 $$q_1^* = q_2^* = \frac{a-c}{3b}$$
-<p>Example: $a = 100$, $b = 1$, $c = 10$ gives $q^* = 30$ units each, price $p = 40$.</p>
+<div class="derive"><h4>Step by step: where 30 and 40 come from</h4>
+<p>Take $a = 100$ (the highest price anyone would pay), $b = 1$ (each extra unit on the market lowers the price by ₱1) and $c = 10$ (cost of one unit). These are round numbers chosen so you can check by hand.</p>
+<ol><li>Marginal profit of firm 1: $a - c - 2bq_1 - bq_2 = 90 - 2q_1 - q_2$.</li>
+<li>Set it to zero: $q_1 = (90 - q_2)/2$. By symmetry $q_2 = (90 - q_1)/2$.</li>
+<li>At the equilibrium $q_1 = q_2 = q^*$, so $q^* = (90 - q^*)/2$, giving $3q^* = 90$ and $q^* = 30$.</li>
+<li>Total output $60$, so the price is $p = 100 - 60 = 40$.</li>
+<li>Profit of each firm: $(40 - 10) \times 30 = 900$.</li></ol></div>
 <p>The <b>marginal profit</b> $\partial \pi_i/\partial q_i$ tells a firm which way to move. A firm that does not know the demand curve can still estimate this slope from experience and move uphill. That is <b>gradient learning</b>, our main worked example in Module 7.</p>`,
       formulas: [{ name: "Cournot profit", tex: R`\pi_i = q_i\big(a - b(q_1+q_2) - c\big)` }, { name: "Marginal profit", tex: R`\frac{\partial \pi_i}{\partial q_i} = a - c - 2bq_i - bq_j` }, { name: "Cournot best response", tex: R`q_i = \frac{a-c-bq_j}{2b}` }, { name: "Cournot–Nash output", tex: R`q^* = \frac{a-c}{3b}` }],
       quiz: [
@@ -182,7 +188,13 @@ $$|\tau| < 1 + \Delta \quad\text{and}\quad \Delta < 1$$
     { id: "m3l4", title: "The logistic map: a route to chaos you can watch",
       body: R`<p>The logistic map is the simplest system that shows the whole story:</p>
 $$x(t+1) = r\,x(t)\,\big(1 - x(t)\big), \qquad 0 \le x \le 1$$
-<p>It has a nonzero fixed point $x^* = 1 - 1/r$ with slope $f'(x^*) = 2 - r$. So:</p>
+<p>It has a nonzero fixed point $x^* = 1 - 1/r$ with slope $f'(x^*) = 2 - r$.</p>
+<div class="derive"><h4>Step by step: the fixed point and its slope</h4>
+<ol><li>A fixed point satisfies $x = r x(1 - x)$. Divide by $x \ne 0$: $1 = r(1 - x)$, so $x^* = 1 - 1/r$.</li>
+<li>The slope of $f(x) = rx - rx^2$ is $f'(x) = r - 2rx = r(1 - 2x)$.</li>
+<li>At $x^*$: $1 - 2x^* = 1 - 2 + 2/r = -1 + 2/r$, so $f'(x^*) = r(-1 + 2/r) = 2 - r$.</li>
+<li>Example $r = 2.8$: $x^* = 1 - 1/2.8 \approx 0.643$ and slope $-0.8$, so the deviation shrinks to 80% each step while flipping sign. That is why the cobweb spirals inward.</li></ol></div>
+<p>So:</p>
 <ul><li>For $1 < r < 3$: $|2 - r| < 1$, the fixed point is stable.</li>
 <li>At $r = 3$: slope $= -1$, a <b>flip bifurcation</b>; a 2-cycle appears.</li>
 <li>Further doublings at $r \approx 3.449$ (period 4), $3.544$ (period 8), …</li>
@@ -204,6 +216,11 @@ $$x(t+1) = r\,x(t)\,\big(1 - x(t)\big), \qquad 0 \le x \le 1$$
 <p>Sensitivity limits prediction. If your measurement error is $\delta_0$ and you can tolerate error $\Delta$, you can predict only about</p>
 $$T_{\text{pred}} \approx \frac{1}{\lambda}\ln\frac{\Delta}{\delta_0}$$
 <p>steps ahead. Ten times better measurement adds only $\ln 10/\lambda$ steps.</p>
+<div class="derive"><h4>Step by step: the prediction horizon</h4>
+<ol><li>An error of size $\delta_0$ grows like $\delta_0 e^{\lambda t}$.</li>
+<li>Prediction fails when the error reaches the tolerance $\Delta$: $\delta_0 e^{\lambda T} = \Delta$.</li>
+<li>Take logs: $\lambda T = \ln(\Delta/\delta_0)$, so $T = \frac{1}{\lambda}\ln\frac{\Delta}{\delta_0}$.</li>
+<li>Example: $\lambda = 0.5$, $\delta_0 = 0.001$, $\Delta = 0.1$ gives $T = 2\ln 100 \approx 9.2$ steps. With $\delta_0 = 0.0001$: $T = 2\ln 1000 \approx 13.8$, only 4.6 steps more.</li></ol></div>
 <p>Two kinds of chaos appear in learning games:</p>
 <table class="tbl"><tr><th>Kind</th><th>Where</th><th>Picture</th></tr>
 <tr><td><b>Dissipative</b> chaos</td><td>Systems that contract volume (e.g. learning with damping, Cournot learning)</td><td>A <b>strange attractor</b>: trajectories from many starts converge onto a fractal set and move chaotically on it</td></tr>
