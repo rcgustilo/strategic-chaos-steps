@@ -48,6 +48,12 @@
     try { katex.render(t, span, { displayMode: !!display, throwOnError: false }); } catch (e) { span.textContent = t; }
     return span;
   }
+  // plain-words explanation of a formula (formulas_explained.js)
+  function fexp(f) {
+    var x = window.FX && FX[f.name];
+    if (!x) return null;
+    return h("div", { class: "fexp" }, "<div><b>What it means:</b> " + x.m + "</div>" + (x.s ? "<div><b>Symbols:</b> " + x.s + "</div>" : "") + (x.e ? "<div><b>Example:</b> " + x.e + "</div>" : ""));
+  }
   function header(title, back) {
     var top = h("div", { class: "top" });
     if (back) { var b = h("button", { class: "back" }, "‹ Back"); b.onclick = function () { location.hash = back; }; top.appendChild(b); }
@@ -82,7 +88,7 @@
     app.appendChild(hero);
     if (nx) {
       var c = h("div", { class: "card" });
-      c.innerHTML = "<div class='muted small'>" + (n ? "Next lesson" : "Start here") + " · Module " + (nx.mi + 1) + ": " + nx.module.title + "</div><h3>" + nx.module.icon + " " + nx.title + "</h3>";
+      c.innerHTML = "<div class='muted small'>" + (n ? "Next lesson" : "Start here") + " · Level " + nx.module.level + " · Module " + (nx.mi + 1) + ": " + nx.module.title + "</div><h3>" + nx.module.icon + " " + nx.title + "</h3>";
       var b = h("button", { class: "btn block" }, n ? "Continue ▶" : "Begin lesson 1 ▶");
       b.onclick = function () { location.hash = "#/l/" + nx.id; };
       c.appendChild(b); app.appendChild(c);
@@ -97,11 +103,22 @@
     app.appendChild(stats);
     var list = h("div", { class: "card" });
     list.appendChild(h("h3", null, "Modules"));
-    MODULES.forEach(function (m, i) { list.appendChild(moduleRow(m, i)); });
+    moduleList(list);
     app.appendChild(list);
   }
   function formulasLearned() {
     var c = 0; LESSONS.forEach(function (l) { if (P.done[l.id]) c += (l.formulas || []).length; }); return c;
+  }
+  function levelDone(lv) { var t = 0, d = 0; MODULES.forEach(function (m) { if (m.level === lv.n) { t += m.lessons.length; d += moduleDone(m); } }); return [d, t]; }
+  function moduleList(box) {
+    var cur = null;
+    MODULES.forEach(function (m, i) {
+      if (m.level !== cur) {
+        cur = m.level; var lv = LEVELS[cur - 1], dt = levelDone(lv);
+        box.appendChild(h("div", { class: "lvl" }, "<b>Level " + lv.n + " · " + lv.name + "</b><span class='muted small'>" + dt[0] + "/" + dt[1] + " lessons</span><div class='muted small'>" + lv.about + "</div>"));
+      }
+      box.appendChild(moduleRow(m, i));
+    });
   }
   function moduleRow(m, i) {
     var d = moduleDone(m), tot = m.lessons.length;
@@ -115,7 +132,7 @@
     app.appendChild(header("Modules"));
     var c = h("div", { class: "card" });
     c.appendChild(h("p", { class: "muted small" }, "Go at your own pace: one lesson a day is plenty. Each lesson ends with a short quiz, and you can open any module at any time."));
-    MODULES.forEach(function (m, i) { c.appendChild(moduleRow(m, i)); });
+    moduleList(c);
     app.appendChild(c);
   }
   function moduleView(id) {
@@ -125,7 +142,7 @@
     var mi = MODULES.indexOf(m);
     app.appendChild(header("Module " + (mi + 1), "#/modules"));
     var c = h("div", { class: "card" });
-    c.innerHTML = "<h2>" + m.icon + " " + m.title + "</h2><p class='muted'>" + m.intro + "</p><div class='bar'><i style='width:" + (moduleDone(m) / m.lessons.length * 100) + "%'></i></div>";
+    c.innerHTML = "<div class='muted small'>Level " + m.level + " · " + LEVELS[m.level - 1].name + "</div><h2>" + m.icon + " " + m.title + "</h2><p class='muted'>" + m.intro + "</p><div class='bar'><i style='width:" + (moduleDone(m) / m.lessons.length * 100) + "%'></i></div>";
     app.appendChild(c);
     var list = h("div", { class: "card" }), nx = nextLesson();
     m.lessons.forEach(function (l, i) {
@@ -149,6 +166,7 @@
     var c = h("div", { class: "card" });
     c.appendChild(h("div", { class: "muted small" }, m.icon + " " + m.title + (P.done[id] ? " · <span class='good'>completed ✓</span>" : "")));
     c.appendChild(h("h2", null, l.title));
+    if (l.plain) c.appendChild(h("div", { class: "plain" }, "<b>In plain words.</b> " + l.plain));
     var body = h("div", { class: "body" }, l.body);
     body.querySelectorAll("table").forEach(function (t) { var w = h("div", { class: "scroll" }); t.parentNode.insertBefore(w, t); w.appendChild(t); });
     c.appendChild(body);
@@ -162,12 +180,37 @@
       app.appendChild(wd);
       W.mount(l.widget, inner, l.widgetOpts);
     }
+    if (l.examples && l.examples.length) {
+      var eb = h("div", { class: "card" });
+      eb.appendChild(h("h3", null, "💡 Worked example" + (l.examples.length > 1 ? "s" : "")));
+      l.examples.forEach(function (e, k) {
+        var d = h("div", { class: "body ex" }, "<h4>" + e.t + "</h4>" + e.b); eb.appendChild(d);
+        var v = k === 0 && window.VIZ && VIZ[l.id];
+        if (v) { try { var fig = h("div", { class: "fig" }); fig.appendChild(v.draw()); fig.appendChild(h("div", { class: "figcap" }, "📈 " + v.cap)); eb.appendChild(fig); } catch (err) { } }
+      });
+      eb.querySelectorAll("table").forEach(function (t) { var w = h("div", { class: "scroll" }); t.parentNode.insertBefore(w, t); w.appendChild(t); });
+      app.appendChild(eb); math(eb);
+    }
+    if (l.discuss && l.discuss.length) {
+      var db = h("div", { class: "card" });
+      db.appendChild(h("h3", null, "💬 Think and discuss"));
+      db.appendChild(h("p", { class: "muted small" }, "Try to answer in your own words first (or talk it over with a classmate), then compare with a model answer."));
+      l.discuss.forEach(function (d, k) {
+        var item = h("div", { class: "disc" });
+        item.appendChild(h("div", { class: "qq" }, (k + 1) + ". " + d.q));
+        var ans = h("div", { class: "body dans" }, d.a);
+        var b = h("button", { class: "btn ghost small" }, "Show a model answer");
+        b.onclick = function () { var on = ans.classList.toggle("show"); b.textContent = on ? "Hide the model answer" : "Show a model answer"; };
+        item.appendChild(b); item.appendChild(ans); db.appendChild(item);
+      });
+      app.appendChild(db); math(db);
+    }
     if (l.formulas && l.formulas.length) {
       var fb = h("div", { class: "card" });
       fb.appendChild(h("h3", null, "∑ Key formulas"));
       var box = h("div", { class: "fbox" });
-      l.formulas.forEach(function (f) { box.appendChild(h("div", { class: "fn" }, f.name)); box.appendChild(tex(f.tex, true)); });
-      fb.appendChild(box); app.appendChild(fb);
+      l.formulas.forEach(function (f) { box.appendChild(h("div", { class: "fn" }, f.name)); box.appendChild(tex(f.tex, true)); var x = fexp(f); if (x) box.appendChild(x); });
+      fb.appendChild(box); app.appendChild(fb); math(fb);
     }
     // quiz
     var qa = P.qa[id] || { first: [], ok: [] };
@@ -263,11 +306,13 @@
           var d = h("div", { class: "fitem" });
           d.appendChild(h("div", { class: "fname" }, it[0].name + " · <a href='#/l/" + it[1].id + "'>" + it[1].title + "</a>" + (P.done[it[1].id] ? " ✓" : "")));
           d.appendChild(tex(it[0].tex, true));
+          var x = fexp(it[0]); if (x) d.appendChild(x);
           c.appendChild(d);
         });
         wrap.appendChild(c);
       });
       if (!wrap.children.length) wrap.appendChild(h("p", { class: "muted" }, "No formulas match."));
+      math(wrap);
     }
     q.addEventListener("input", draw);
     draw();
@@ -354,9 +399,11 @@
     app.appendChild(header("Simulation lab"));
     var c = h("div", { class: "card" });
     c.appendChild(h("p", { class: "muted small" }, "Every interactive simulator in one place. Open one to experiment freely; the link under it takes you to the lesson that explains it."));
+    var cur = null;
     MODULES.forEach(function (m, mi) {
       m.lessons.forEach(function (l) {
         if (!l.widget) return;
+        if (m.level !== cur) { cur = m.level; c.appendChild(h("div", { class: "lvl" }, "<b>Level " + cur + " · " + LEVELS[cur - 1].name + "</b>")); }
         var row = h("div", { class: "lessonrow" }, "<div class='chk next'>🧪</div><div style='flex:1'><b>" + (l.labName || l.title) + "</b><div class='muted small'>Module " + (mi + 1) + ": " + m.title + "</div></div><div class='muted'>›</div>");
         row.onclick = function () { location.hash = "#/w/" + l.id; };
         c.appendChild(row);
