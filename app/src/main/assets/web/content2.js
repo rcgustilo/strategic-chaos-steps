@@ -144,7 +144,7 @@ $$\boxed{\ \alpha\,(a-c) < 2\ }$$
 <li><b>α = 2.5</b>: a longer cycle.</li>
 <li><b>α = 2.7</b>: chaos: the return map shows a thin curved structure, not a cloud. That is deterministic chaos, not noise.</li></ul>
 <p><b>Managerial meaning.</b> Markets can become volatile <b>without any external shock</b>, purely because firms adjust too aggressively. Faster reaction (high α) and bigger markets (high $a - c$) both push the system toward instability. Pricing algorithms that react quickly to profit signals face exactly this risk.</p>
-<p><b>Research angle.</b> This is the template for your papers: (1) define the game, (2) define the learning rule, (3) find the Nash point and its Jacobian, (4) derive the stability threshold, (5) map the route to chaos, (6) design a controller (next module), (7) interpret for practitioners.</p>`,
+<p><b>Research angle.</b> This is the template for a research paper: (1) define the game, (2) define the learning rule, (3) find the Nash point and its Jacobian, (4) derive the stability threshold, (5) map the route to chaos, (6) design a controller (next module), (7) interpret for practitioners.</p>`,
       widget: "cournot", widgetOpts: { alpha: 1.5 }, labName: "Cournot learning: time series and return map",
       formulas: [],
       quiz: [
@@ -197,7 +197,7 @@ $$\alpha(a-c) = 0.00008 \times 6000 = 0.48$$
 
 MODULES.push({
   id: "m8", title: "Controlling learning dynamics", icon: "🎛️",
-  intro: "Your control-engineering edge: inertia, delayed feedback, look-ahead learning and game design to stabilize or tame learning.",
+  intro: "Ideas from control engineering that tame learning: inertia, delayed feedback, look-ahead learning and game design to stabilize or tame learning.",
   lessons: [
     { id: "m8l1", title: "The control view of learning",
       body: R`<p>Treat the learning system as a <b>plant</b> $x(t+1) = F(x(t);\theta)$. You can intervene through several <b>knobs</b>:</p>
@@ -320,7 +320,7 @@ $$\beta < \frac{2}{1 + \gamma g}$$
 <li>The update matrix is $\begin{pmatrix}1-\beta & \beta\gamma g\\ \beta\gamma g & 1-\beta\end{pmatrix}$, with eigenvalues $1 - \beta \pm \beta\gamma g$ (directions $(1,1)$ and $(1,-1)$).</li>
 <li>The binding one is $1 - \beta - \beta\gamma g > -1$, i.e. $\beta(1 + \gamma g) < 2$.</li>
 <li>Example (the simulator's defaults): $\gamma = 3$ (about 4.8 dB), $g = 0.08$, $N = 0.1$: $p^* = 0.3/0.76 \approx 0.395$ and $\beta < 2/1.24 \approx 1.61$.</li></ol></div>
-<p>Too aggressive a gain produces <b>power oscillations</b> (a flip bifurcation), the same overshooting mechanism as in Cournot learning. With nonlinear rate-based utilities and many users, the door opens to cycles and chaos: a rich and under-explored area for you.</p>`,
+<p>Too aggressive a gain produces <b>power oscillations</b> (a flip bifurcation), the same overshooting mechanism as in Cournot learning. With nonlinear rate-based utilities and many users, the door opens to cycles and chaos: a rich and under-explored research area.</p>`,
       widget: "power", labName: "Wireless power control: gain and oscillation",
       formulas: [{ name: "Foschini–Miljanic power control", tex: R`p_i(t+1)=\frac{\gamma}{\mathrm{SINR}_i(t)}p_i(t)` }, { name: "Gain-relaxed power control", tex: R`p_i(t+1)=(1-\beta)p_i+\beta\frac{\gamma}{\mathrm{SINR}_i}p_i` }, { name: "Stability bound (2 symmetric links)", tex: R`\beta<\frac{2}{1+\gamma g}` }],
       quiz: [
@@ -329,7 +329,7 @@ $$\beta < \frac{2}{1 + \gamma g}$$
       ] },
     { id: "m9l2", title: "Algorithmic pricing and collusion",
       body: R`<p>Online sellers increasingly let algorithms set prices. Calvano, Calzolari, Denicolò &amp; Pastorello (2020, American Economic Review) let independent <b>Q-learning</b> agents set prices in a repeated oligopoly. Without communicating, the agents learned to charge <b>prices above the competitive level</b>, sustained by punishment-like responses to deviations.</p>
-<p>This raises questions that sit exactly in your field:</p>
+<p>This raises questions that sit exactly in this field:</p>
 <ul><li>When does learning converge to collusive, competitive, or cycling prices? Edgeworth-type price cycles are common in practice.</li>
 <li>How do learning speed, exploration rate and memory change the outcome? (These are bifurcation parameters.)</li>
 <li>Can regulators detect algorithmic collusion from price time series using dynamical tools?</li>
@@ -346,7 +346,7 @@ $$\beta < \frac{2}{1 + \gamma g}$$
 <li><b>Multi-agent reinforcement learning</b>: several agents learning at once make each other's environment non-stationary. Evolutionary game theory gives the mean-field dynamics of these learners (Bloembergen et al. 2015, a survey).</li>
 <li><b>Differentiable games</b>: Balduzzi et al. (2018) split the game Jacobian into potential and Hamiltonian parts and proposed “symplectic gradient adjustment” to correct for rotation.</li>
 <li><b>Interacting AI agents in the economy</b>: trading bots, recommender systems and LLM agents that negotiate are all learning against each other.</li></ul>
-<p class="key">This is how you answer “everyone claims to be an AI expert”: you are not another person training models; you are the person who explains and controls <b>what happens when AI systems interact</b>.</p>`,
+<p class="key">Why this matters: more and more AI systems now learn against each other. Training one model is only half the story; someone has to explain and control <b>what happens when AI systems interact</b>. That is exactly what this course teaches.</p>`,
       formulas: [{ name: "GAN min-max game", tex: R`\min_G\max_D\ \mathbb{E}_{x}\big[\log D(x)\big]+\mathbb{E}_{z}\big[\log\big(1-D(G(z))\big)\big]` }],
       quiz: [
         { q: "GAN training oscillates mainly because…", options: ["The data is noisy", "The min-max game has a rotational (Hamiltonian) component", "Networks are too small", "Learning rates are zero"], a: 1, why: "Rotation in the game Jacobian makes simultaneous gradient steps cycle or diverge." },
@@ -357,9 +357,9 @@ $$\beta < \frac{2}{1 + \gamma g}$$
 <p>A simple model: destination $i$ chooses marketing or capacity effort $e_i$; arrivals respond to both destinations' efforts; congestion and environmental limits (carrying capacity) reduce visitor satisfaction. If each destination adjusts effort by a gradient rule</p>
 $$e_i(t+1) = e_i + \alpha\, e_i\,\frac{\partial V_i}{\partial e_i}$$
 <p>you get the same mathematical structure as the Cournot model: a stability threshold on the adjustment speed, period-doubling, and possibly chaotic boom-bust seasons.</p>
-<p><b>Connections to your work:</b></p>
+<p><b>Research directions:</b></p>
 <ul><li><b>Coopetition game</b>: shared promotion adds a common-interest (potential) component, which by Module 6 should stabilize learning. Quantify how much cooperation is needed.</li>
-<li><b>Kalman filter + MPC</b>: your controller is exactly the “control” layer of this framework. The Kalman filter estimates the hidden state (true demand) from noisy arrivals; MPC chooses actions while respecting carrying capacity. Show it suppresses the oscillations that naive gradient learning produces.</li>
+<li><b>Kalman filter + MPC</b>: an estimator plus a predictive controller is exactly the “control” layer of this framework. The Kalman filter estimates the hidden state (true demand) from noisy arrivals; MPC chooses actions while respecting carrying capacity. Show it suppresses the oscillations that naive gradient learning produces.</li>
 <li><b>Data</b>: test arrival time series (for example Boracay) with the tools of Module 4 before claiming any chaos.</li></ul>`,
       formulas: [{ name: "Destination effort learning", tex: R`e_i(t+1)=e_i+\alpha e_i\frac{\partial V_i}{\partial e_i}` }],
       quiz: [
@@ -382,7 +382,7 @@ $$e_i(t+1) = e_i + \alpha\, e_i\,\frac{\partial V_i}{\partial e_i}$$
 
 MODULES.push({
   id: "m10", title: "Becoming the expert: research toolkit", icon: "🎓",
-  intro: "The research workflow, ready-to-run code, how to write the tutorial paper, how to build your name, open problems, references and glossary.",
+  intro: "The research workflow, ready-to-run code, how to write a review paper, how to build expertise, open problems, references and glossary.",
   lessons: [
     { id: "m10l1", title: "The research workflow in seven steps",
       body: R`<ol><li><b>Model the game</b>: players, actions, payoffs. Keep it as simple as the question allows.</li>
@@ -392,7 +392,7 @@ MODULES.push({
 <li><b>Global numerics</b>: bifurcation diagram, λ₁ curve, basins of attraction, several initial conditions.</li>
 <li><b>Control</b>: propose a stabilizing intervention, derive its condition, show it works numerically and compare its cost.</li>
 <li><b>Interpret and validate</b>: what it means for managers, engineers or regulators; test against real data where possible.</li></ol>
-<p>Each step is a section of a paper. Steps 4 and 6 (analytical thresholds and controllers) are where your control background makes your papers stand out.</p>
+<p>Each step is a section of a paper. Steps 4 and 6 (analytical thresholds and controllers) are where tools from control engineering make a paper stand out.</p>
 <table class="tbl"><tr><th>Reviewer question</th><th>Where you answer it</th></tr>
 <tr><td>Why this learning rule?</td><td>Step 2, with references</td></tr>
 <tr><td>Are numerics reliable?</td><td>Step 5 checklist (Module 4.4)</td></tr>
@@ -401,7 +401,7 @@ MODULES.push({
       formulas: [],
       quiz: [
         { q: "Which step gives the analytical threshold that anchors the numerics?", options: ["Modelling the game", "Linear stability analysis", "Interpretation", "Choosing colours"], a: 1, why: "The Jacobian and eigenvalues give exact bifurcation values." },
-        { q: "Where does your control background give the biggest advantage?", options: ["Literature review", "Stability thresholds and controller design", "Formatting", "Data collection"], a: 1, why: "Steps 4 and 6 are classic control engineering." }
+        { q: "Where do tools from control engineering help most?", options: ["Literature review", "Stability thresholds and controller design", "Formatting", "Data collection"], a: 1, why: "Steps 4 and 6 are classic control engineering." }
       ] },
     { id: "m10l2", title: "Ready-to-run Python: the full worked example",
       body: R`<p>Copy this into a Jupyter notebook. It reproduces the bifurcation diagram, the Lyapunov curve and the inertia control of the Cournot learning duopoly (Module 7, 8).</p>
@@ -475,12 +475,12 @@ for k in [0.0, 0.2, 0.3, 0.44]:
         { q: "Which element most increases a tutorial's citations?", options: ["Long abstract", "Worked examples, clear figures, comparison tables and released code", "Many self-citations", "Unusual notation"], a: 1, why: "Readers cite tutorials they can learn from and reuse." },
         { q: "Before submitting, you should…", options: ["Assume every journal accepts tutorials", "Check the journal's current scope and article types", "Submit to many journals at once", "Skip the cover letter"], a: 1, why: "Article types and scopes change; verify them first." }
       ] },
-    { id: "m10l4", title: "Building your name in this niche",
+    { id: "m10l4", title: "Building expertise in a niche",
       body: R`<p class="key"><b>Use one phrase everywhere</b> (Google Scholar, LinkedIn, ORCID, talk titles): “Chaos and stability in multi-agent learning” or “Control of chaotic strategic systems”.</p>
 <table class="tbl"><tr><th>When</th><th>Output</th><th>Purpose</th></tr>
 <tr><td>Months 1–6</td><td>Tutorial paper submitted; Python toolbox on GitHub; this app shared with students</td><td>Become the reference point</td></tr>
-<tr><td>Months 6–12</td><td>Two applied papers (wireless power control; tourism coopetition with KF+MPC)</td><td>Show breadth with one method</td></tr>
-<tr><td>Year 2</td><td>Elective course at DLSU; special session proposal at an IEEE conference; one international collaboration</td><td>Teaching + network</td></tr>
+<tr><td>Months 6–12</td><td>Two applied papers in domains you know (for example wireless power control, or tourism with Kalman filter + MPC control)</td><td>Show breadth with one method</td></tr>
+<tr><td>Year 2</td><td>Elective course at your university; special session proposal at an IEEE conference; one international collaboration</td><td>Teaching + network</td></tr>
 <tr><td>Year 2–3</td><td>Algorithmic pricing paper; grant proposal; invited talks</td><td>Visibility beyond academia</td></tr></table>
 <p><b>Monthly habits:</b></p>
 <ul><li>One short public explainer (LinkedIn post or 2-minute video), e.g. “Why pricing bots can create chaotic markets”.</li>
@@ -502,10 +502,10 @@ for k in [0.0, 0.2, 0.3, 0.44]:
 <li><b>Mechanism design for stability</b>: rules that make desirable outcomes not only equilibria but attractors.</li>
 <li><b>LLM and AI agent populations</b>: do interacting AI agents show the same convergence, cycling and chaos as classical learners?</li>
 <li><b>Noise and chaos together</b>: stochastic learning near chaotic regimes; when does noise stabilize or destabilize?</li></ol>
-<p class="tip">Pick one problem and one application domain you already know (wireless or tourism). The combination is your first flagship paper after the tutorial.</p>`,
+<p class="tip">Pick one problem and one application domain you already know (for example wireless networks, markets or tourism). The combination is your first flagship paper after the tutorial.</p>`,
       formulas: [],
       quiz: [
-        { q: "Which open problem best fits your wireless background?", options: ["Feigenbaum constants", "Chaos and stability in wireless learning with many users", "Biology of RPS", "Sports betting"], a: 1, why: "It combines your domain expertise with the new method." },
+        { q: "Which open problem fits someone with a wireless-communications background?", options: ["Feigenbaum constants", "Chaos and stability in wireless learning with many users", "Biology of RPS", "Sports betting"], a: 1, why: "It combines your domain expertise with the new method." },
         { q: "“Mechanism design for stability” asks for rules that make good outcomes…", options: ["Equilibria only", "Equilibria that are also attractors of learning", "Random", "Unstable"], a: 1, why: "Stability under learning is the extra requirement." }
       ] },
     { id: "m10l6", title: "Reference library and glossary",

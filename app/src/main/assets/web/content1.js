@@ -5,7 +5,7 @@ var MODULES = [];
 
 MODULES.push({
   id: "m1", title: "Start here: the big idea", icon: "🧭",
-  intro: "What this field studies, why it matters now, and how your engineering background gives you an edge.",
+  intro: "What this field studies, why it matters now, and how to use this app.",
   lessons: [
     { id: "m1l1", title: "Equilibrium is a destination, learning is the journey",
       body: R`<p>Classical game theory asks: <b>if every player is rational, where do they end up?</b> The answer is an equilibrium, usually a Nash equilibrium.</p>
@@ -41,23 +41,25 @@ $$x(t+1) = F\big(x(t);\ \theta\big)$$
         { q: "Which three parts define a problem in this field?", options: ["Players, referee, prize", "Game, learning rule, resulting dynamical system", "Data, model, loss", "Signal, noise, filter"], a: 1, why: "The game plus the learning rule gives a dynamical system, which we then analyse." },
         { q: R`In $x(t+1)=F(x(t);\theta)$, what is $\theta$?`, options: ["The time step", "The parameters such as payoffs and learning speeds", "The Nash equilibrium", "The noise"], a: 1, why: R`$\theta$ collects the parameters we vary when drawing bifurcation diagrams.` }
       ] },
-    { id: "m1l3", title: "Your edge, and how to use this app",
-      body: R`<p>Most game theorists are not trained in dynamics, and most chaos researchers are not trained in game theory. As an electronics engineer you already own most of the toolbox:</p>
-<table class="tbl"><tr><th>Your skill</th><th>Where it is used here</th></tr>
-<tr><td>Control systems</td><td>Jacobians, eigenvalues, stability margins, feedback design to tame learning dynamics</td></tr>
-<tr><td>Signal processing</td><td>Analysing strategy time series: spectra, return maps, Lyapunov estimation, filtering noisy data</td></tr>
-<tr><td>Wireless communications</td><td>Power control and spectrum sharing are textbook learning-in-games problems</td></tr>
-<tr><td>Machine learning</td><td>The learning rules themselves: gradient methods, Q-learning, softmax/exponential weights</td></tr></table>
-<p class="key"><b>Your positioning statement:</b> “I study what happens when intelligent agents learn against each other: when that leads to stability, cycles or chaos, and how to control it.”</p>
+    { id: "m1l3", title: "What you need, and how to use this app",
+      body: R`<p>This course joins two subjects that are usually taught separately: <b>game theory</b> (how people choose when their results depend on each other) and <b>dynamical systems</b> (how things change over time, including chaos). You do not need to be an expert in either. Every tool is built up slowly, with a simulator in most lessons.</p>
+<table class="tbl"><tr><th>Skill</th><th>Where it is used here</th><th>Do I need it already?</th></tr>
+<tr><td>Basic game theory</td><td>Payoffs, best responses, mixed strategies (Module 2)</td><td>Helpful; Module 2 gives a refresher, and the Game Theory Steps app teaches it from scratch</td></tr>
+<tr><td>Algebra and a little calculus</td><td>Derivatives of payoffs, solving for equilibria</td><td>Helpful; every step is shown</td></tr>
+<tr><td>Matrices and eigenvalues</td><td>Checking whether learning settles down (Module 3)</td><td>No: explained from scratch with a simulator</td></tr>
+<tr><td>Control engineering ideas</td><td>Feedback that calms down learning (Module 8)</td><td>No: explained in plain words</td></tr>
+<tr><td>Programming (Python)</td><td>Reproducing results yourself (Module 10)</td><td>Optional</td></tr></table>
 <p><b>How to use the app:</b></p>
-<ul><li><b>Modules</b> go from basics (2–4) to the core results (5–7), control (8), applications (9) and research practice (10).</li>
-<li><b>Lab</b> collects every simulator. Play with them often: intuition comes from watching the dynamics.</li>
-<li><b>Formulas</b> is your searchable formula sheet for papers and talks.</li>
-<li>Go slowly: one lesson a day is enough. Each lesson ends with a short quiz.</li></ul>`,
+<ul><li>The course has four levels: <b>Foundations</b> (Modules 1–4), <b>Core results</b> (5–7), <b>Control and applications</b> (8–9) and <b>Research toolkit</b> (10).</li>
+<li>Each lesson starts with an <b>In plain words</b> box. If a formula looks heavy, read that box and the worked example first, then come back.</li>
+<li>Every formula has a short explanation of what it means and what each symbol is.</li>
+<li>The <b>Lab</b> tab collects every simulator. Play with them often: intuition comes from watching the dynamics move.</li>
+<li>Go slowly: one lesson a day is enough. Each lesson ends with a short quiz.</li></ul>
+<p class="key"><b>The whole course in one sentence:</b> when intelligent agents learn against each other, they may settle down, go round in cycles, or behave chaotically, and we can often predict and control which.</p>`,
       formulas: [],
       quiz: [
-        { q: "Which of your skills maps most directly onto checking whether learning converges?", options: ["Antenna design", "Control systems (Jacobians and eigenvalues)", "PCB layout", "Database design"], a: 1, why: "Convergence of learning is a stability question, answered with the same tools as feedback control." },
-        { q: "Where in the app can you open every simulator directly?", options: ["Progress tab", "Lab tab", "Settings", "Formulas tab"], a: 1, why: "The Lab tab lists all simulators." }
+        { q: "Do you need to know eigenvalues before starting?", options: ["Yes, it is a prerequisite", "No, they are explained from scratch in Module 3", "Only for the quizzes", "Only in Module 10"], a: 1, why: "Every tool is introduced slowly, with a simulator to build intuition." },
+        { q: "Where in the app can you open every simulator directly?", options: ["Progress tab", "Lab tab", "Settings", "Formulas tab"], a: 1, why: "The Lab tab lists all simulators, grouped by level." }
       ] }
   ]
 });
