@@ -34,7 +34,7 @@ $$x(t+1) = F\big(x(t);\ \theta\big)$$
 <ul><li>Find the <b>fixed points</b> $x^* = F(x^*)$. Nash equilibria are usually among them.</li>
 <li>Check their <b>stability</b> using the Jacobian (Module 3).</li>
 <li>Draw <b>bifurcation diagrams</b> as $\theta$ changes and measure <b>Lyapunov exponents</b> (Module 4).</li>
-<li>Design <b>controllers</b> that stabilize the outcome (Module 8).</li></ul>
+<li>Design <b>controllers</b> that stabilize the outcome (Module 9).</li></ul>
 <p class="tip">Slow-pace tip: whenever you read a paper in this area, write down these three parts first. It turns a confusing paper into a familiar control problem.</p>`,
       formulas: [{ name: "Learning dynamics (discrete time)", tex: R`x(t+1) = F\big(x(t);\theta\big)` }, { name: "Learning dynamics (continuous time)", tex: R`\dot x = f(x;\theta)` }, { name: "Fixed point", tex: R`x^* = F(x^*;\theta)` }],
       quiz: [
@@ -47,8 +47,8 @@ $$x(t+1) = F\big(x(t);\ \theta\big)$$
 <tr><td>Basic game theory</td><td>Payoffs, best responses, mixed strategies (Module 2)</td><td>Helpful; Module 2 gives a refresher, and the Game Theory Steps app teaches it from scratch</td></tr>
 <tr><td>Algebra and a little calculus</td><td>Derivatives of payoffs, solving for equilibria</td><td>Helpful; every step is shown</td></tr>
 <tr><td>Matrices and eigenvalues</td><td>Checking whether learning settles down (Module 3)</td><td>No: explained from scratch with a simulator</td></tr>
-<tr><td>Control engineering ideas</td><td>Feedback that calms down learning (Module 8)</td><td>No: explained in plain words</td></tr>
-<tr><td>Programming (Python)</td><td>Reproducing results yourself (Module 10)</td><td>Optional</td></tr></table>
+<tr><td>Control engineering ideas</td><td>Feedback that calms down learning (Module 9)</td><td>No: explained in plain words</td></tr>
+<tr><td>Programming (Python)</td><td>Reproducing results yourself (Module 12)</td><td>Optional</td></tr></table>
 <p><b>How to use the app:</b></p>
 <ul><li>The course has four levels: <b>Foundations</b> (Modules 1–4), <b>Core results</b> (5–7), <b>Control and applications</b> (8–9) and <b>Research toolkit</b> (10).</li>
 <li>Each lesson starts with an <b>In plain words</b> box. If a formula looks heavy, read that box and the worked example first, then come back.</li>
@@ -58,7 +58,7 @@ $$x(t+1) = F\big(x(t);\ \theta\big)$$
 <p class="key"><b>The whole course in one sentence:</b> when intelligent agents learn against each other, they may settle down, go round in cycles, or behave chaotically, and we can often predict and control which.</p>`,
       formulas: [],
       quiz: [
-        { q: "Do you need to know eigenvalues before starting?", options: ["Yes, it is a prerequisite", "No, they are explained from scratch in Module 3", "Only for the quizzes", "Only in Module 10"], a: 1, why: "Every tool is introduced slowly, with a simulator to build intuition." },
+        { q: "Do you need to know eigenvalues before starting?", options: ["Yes, it is a prerequisite", "No, they are explained from scratch in Module 3", "Only for the quizzes", "Only in Module 12"], a: 1, why: "Every tool is introduced slowly, with a simulator to build intuition." },
         { q: "Where in the app can you open every simulator directly?", options: ["Progress tab", "Lab tab", "Settings", "Formulas tab"], a: 1, why: "The Lab tab lists all simulators, grouped by level." }
       ] }
   ]
@@ -314,7 +314,7 @@ def lyapunov(F, J, x0, n=20000, burn=2000):
         if t &gt;= burn:
             total += np.log(norm)
     return total / (n - burn)</code></pre>
-<p>Module 10 gives complete scripts for the worked example.</p>`,
+<p>Module 12 gives complete scripts for the worked example.</p>`,
       formulas: [],
       quiz: [
         { q: "Why check several initial conditions?", options: ["Reviewers like long tables", "Learning systems often have several attractors, so results may depend on the start", "It changes the Nash equilibrium", "It is never needed"], a: 1, why: "Multistability is common in nonlinear learning dynamics." },
