@@ -1,329 +1,428 @@
 /* Strategic Chaos Steps — full lectures, part 4 (Module 7: the Cournot learning duopoly;
-   Module 9: controlling learning dynamics). Lesson m7l5 keeps its original full text. */
+   Module z1: noise, delays and networks). */
 var LECTURES = window.LECTURES || {};
 window.LECTURES = LECTURES;
 
+/* ============================== MODULE 7: COURNOT LEARNING ============================== */
+
 LECTURES.m7l1 = R`
 <h3>Firms that do not know the demand curve</h3>
-<p>Two firms compete à la Cournot (Module 2): price $p = a - b(q_1 + q_2)$, unit cost $c$. In the textbook, each firm computes its best response. Real firms rarely know $a$ and $b$. What they can observe is whether producing a bit more last period raised or lowered profit. So each firm estimates its <b>marginal profit</b> and adjusts output in that direction.</p>
+<p>In Module 2, two firms competed by choosing quantities (the Cournot duopoly): price $p = a - b(q_1 + q_2)$, cost $c$ per unit. The textbook says each firm calculates its best response. But real firms rarely know $a$ and $b$ exactly. What they <b>can</b> see is: "last month we produced a bit more; did profit go up or down?"</p>
+<p>So each firm estimates its <b>marginal profit</b> (the extra profit from one more unit) and moves its output in that direction. This is the main worked example of the whole course.</p>
 
 <h3>The gradient learning rule</h3>
-<p>Each firm changes output in proportion to its marginal profit, scaled by its current output (the "bounded rationality" rule studied by Bischi, Agiza, Elsadany and others):</p>
-<p>$$q_i(t+1) = q_i(t) + \alpha\,q_i(t)\,\frac{\partial\pi_i}{\partial q_i}\Big|_t = q_i + \alpha\,q_i\big(a - c - 2bq_i - bq_j\big)$$</p>
-<ul><li>$\alpha &gt; 0$ is the <b>learning speed</b>: how strongly a firm reacts to a profit signal.</li>
-<li>Multiplying by $q_i$ makes the change proportional: a large firm adjusts by more units, like a percentage rule ("raise output 5% if margins look good").</li>
-<li>If the marginal profit is positive, output rises; if negative, it falls.</li></ul>
+<p>Each firm changes output in proportion to its marginal profit, also scaled by its current size:</p>
+$$q_i(t+1) = q_i(t) + \alpha\,q_i(t)\,\big(a - c - 2bq_i - bq_j\big)$$
+<table class="tbl"><tr><th>Piece</th><th>Meaning</th></tr>
+<tr><td>$q_i(t)$</td><td>Firm $i$'s output this period</td></tr>
+<tr><td>$a - c - 2bq_i - bq_j$</td><td>Firm $i$'s marginal profit (from Module 2)</td></tr>
+<tr><td>$\alpha$</td><td>The <b>learning speed</b>: how strongly the firm reacts to a profit signal</td></tr>
+<tr><td>× $q_i$</td><td>Makes the change proportional to size, like a percentage rule ("raise output 5% if margins look good")</td></tr></table>
+<p>If the marginal profit is positive, output rises. If negative, output falls. This rule has been studied by Bischi, Agiza, Elsadany and many others, and is called "bounded rationality" learning: sensible, but not perfectly informed.</p>
 
 <h3>One round by hand</h3>
-<p>Take $a = 100$, $b = 1$, $c = 10$ (so $a - c = 90$, Nash output 30 each) and $\alpha = 0.01$. Start at $(q_1, q_2) = (20, 36)$.</p>
-<table class="tbl"><tr><th>Firm</th><th>Marginal profit $90 - 2q_i - q_j$</th><th>Change $\alpha q_i \times$ marginal</th><th>New output</th></tr>
+<div class="derive"><h4>Worked example</h4>
+<p>Take $a = 100$, $b = 1$, $c = 10$ (so $a - c = 90$, and the Nash output is 30 each) and $\alpha = 0.01$. Start at $(q_1, q_2) = (20, 36)$.</p>
+<table class="tbl small"><tr><th>Firm</th><th>Marginal profit $90 - 2q_i - q_j$</th><th>Change $\alpha \times q_i \times$ marginal</th><th>New output</th></tr>
 <tr><td>1</td><td>$90 - 40 - 36 = 14$</td><td>$0.01 \times 20 \times 14 = 2.8$</td><td>22.8</td></tr>
 <tr><td>2</td><td>$90 - 72 - 20 = -2$</td><td>$0.01 \times 36 \times (-2) = -0.72$</td><td>35.28</td></tr></table>
-<p>Firm 1 is producing too little and expands; firm 2 too much and cuts back. Both move toward (30, 30).</p>
+<p>Firm 1 is producing too little, so it expands. Firm 2 is producing too much, so it cuts back. Both move toward (30, 30).</p></div>
 
-<h3>Fixed points</h3>
-<p>Setting $q_i(t+1) = q_i(t)$: for each firm, either $q_i = 0$ or the marginal profit is zero. That gives four fixed points:</p>
-<table class="tbl"><tr><th>Fixed point</th><th>Meaning</th></tr>
-<tr><td>(0, 0)</td><td>Nobody produces</td></tr>
-<tr><td>$\big(\frac{a - c}{2b}, 0\big)$ and $\big(0, \frac{a - c}{2b}\big)$</td><td>One firm is a monopolist (45 units)</td></tr>
-<tr><td>$\big(\frac{a - c}{3b}, \frac{a - c}{3b}\big)$</td><td>The Cournot–Nash point (30, 30)</td></tr></table>
-<p>Only the interior Nash point is interesting for competition; the next lesson asks when it is stable.</p>
+<h3>Resting points</h3>
+<p>Output stops changing when $q_i(t+1) = q_i(t)$. That happens when either the firm produces nothing ($q_i = 0$) or its marginal profit is zero. This gives four fixed points:</p>
+<table class="tbl"><tr><th>Fixed point</th><th>Meaning</th><th>With $a - c = 90$, $b = 1$</th></tr>
+<tr><td>(0, 0)</td><td>Nobody produces</td><td>(0, 0)</td></tr>
+<tr><td>$\big(\frac{a - c}{2b}, 0\big)$ and $\big(0, \frac{a - c}{2b}\big)$</td><td>One firm is a monopoly</td><td>(45, 0) and (0, 45)</td></tr>
+<tr><td>$\big(\frac{a - c}{3b}, \frac{a - c}{3b}\big)$</td><td>The Cournot–Nash equilibrium</td><td>(30, 30)</td></tr></table>
+<p>Only the Nash point is interesting for competition. The next lesson asks: <b>is it stable?</b></p>
 
-<h3>A useful scaling</h3>
-<p>Write $u_i = bq_i/(a - c)$ (output as a fraction of the "competitive" output). The map becomes</p>
-<p>$$u_i(t+1) = u_i + \alpha(a - c)\,u_i\,(1 - 2u_i - u_j)$$</p>
-<p>So the behaviour depends only on the single number $g = \alpha(a - c)$, not on $\alpha$, $a$, $b$, $c$ separately. In the example above, $g = 0.01 \times 90 = 0.9$. The simulators use $a - c = 1$, $b = 1$ (so $q^* = 1/3$), and every threshold below holds for any market after multiplying by $a - c$.</p>
+<h3>One number controls everything</h3>
+<p>Measure each firm's output as a fraction: $u_i = bq_i/(a - c)$. Then the rule becomes:</p>
+$$u_i(t+1) = u_i + \alpha(a - c)\,u_i\,(1 - 2u_i - u_j)$$
+<p>Notice that $\alpha$, $a$ and $c$ now appear only together, as one number:</p>
+$$g = \alpha(a - c)$$
+<p>So the behaviour depends <b>only</b> on $g$, not on $\alpha$, $a$, $b$, $c$ separately. In the example above, $g = 0.01 \times 90 = 0.9$. Two very different markets with the same $g$ behave exactly alike. The simulators use $a - c = 1$ and $b = 1$ (so the Nash output is 1/3), and every threshold in this module works for any market.</p>
 <p class="key">Gradient learning: each firm moves output in proportion to its marginal profit and its size. All behaviour depends on one dimensionless number, $g = \alpha(a - c)$.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>Rule: $q_i(t+1) = q_i + \alpha q_i(a - c - 2bq_i - bq_j)$.</li>
-<li>Firms climb their own profit hill without knowing demand.</li>
-<li>Fixed points: (0, 0), two monopoly points, and the Nash point $(a - c)/(3b)$.</li>
-<li>Scaling shows only $\alpha(a - c)$ matters.</li></ul></div>`;
+<ul><li>Gradient learning: $q_i(t+1) = q_i + \alpha q_i(a - c - 2bq_i - bq_j)$.</li>
+<li>From (20, 36) with $\alpha = 0.01$: (22.8, 35.28), moving toward (30, 30).</li>
+<li>Four fixed points; the interesting one is the Nash point (30, 30).</li>
+<li>Everything depends on $g = \alpha(a - c)$.</li></ul></div>`;
 
 LECTURES.m7l2 = R`
-<h3>Linearizing at the Nash point</h3>
-<p>Firm 1's map is $F_1 = q_1 + \alpha q_1(a - c - 2bq_1 - bq_2)$. Differentiate using the product rule:</p>
-<ul><li>$\frac{\partial F_1}{\partial q_1} = 1 + \alpha(a - c - 2bq_1 - bq_2) + \alpha q_1(-2b)$. At Nash the bracket is zero, so this equals $1 - 2\alpha bq^*$.</li>
-<li>$\frac{\partial F_1}{\partial q_2} = \alpha q_1(-b) = -\alpha bq^*$ at Nash.</li></ul>
-<p>Firm 2 is the mirror image. So</p>
-<p>$$J^* = I + \alpha q^*\begin{pmatrix} -2b &amp; -b \\ -b &amp; -2b \end{pmatrix}$$</p>
+<h3>Is the Nash point stable?</h3>
+<p>From Module 3: to check stability, find the Jacobian (the table of how each output reacts to small changes) at the fixed point, then check its eigenvalues.</p>
 
-<h3>The eigenvalues</h3>
-<p>The matrix $\begin{pmatrix} -2b &amp; -b \\ -b &amp; -2b \end{pmatrix}$ has two eigenvectors:</p>
-<ul><li>$(1, 1)$, both firms moving together, with eigenvalue $-3b$;</li>
-<li>$(1, -1)$, firms moving oppositely, with eigenvalue $-b$.</li></ul>
-<p>Since $bq^* = (a - c)/3$, write $g = \alpha(a - c)$. Then</p>
-<p>$$\lambda_1 = 1 - g, \qquad \lambda_2 = 1 - \frac{g}{3}$$</p>
-<p><b>Check with $g = 1.5$:</b> $J^* = \begin{pmatrix} 1 - 1 &amp; -0.5 \\ -0.5 &amp; 1 - 1 \end{pmatrix} = \begin{pmatrix} 0 &amp; -0.5 \\ -0.5 &amp; 0 \end{pmatrix}$, whose eigenvalues are $\pm 0.5$; the formulas give $1 - 1.5 = -0.5$ and $1 - 0.5 = 0.5$. ✓</p>
+<h3>Step 1: the Jacobian</h3>
+<p>Firm 1's rule is $F_1 = q_1 + \alpha q_1(a - c - 2bq_1 - bq_2)$. We need two slopes:</p>
+<ul><li><b>How $F_1$ changes with $q_1$:</b> $1 + \alpha(a - c - 2bq_1 - bq_2) - 2\alpha b q_1$. At the Nash point the bracket (the marginal profit) is zero, leaving $1 - 2\alpha bq^*$.</li>
+<li><b>How $F_1$ changes with $q_2$:</b> $-\alpha b q_1$, which is $-\alpha bq^*$ at Nash.</li></ul>
+<p>Firm 2 is the mirror image. So the Jacobian at Nash is:</p>
+$$J^* = \begin{pmatrix} 1 - 2\alpha bq^* &amp; -\alpha bq^* \\ -\alpha bq^* &amp; 1 - 2\alpha bq^* \end{pmatrix}$$
 
-<h3>The exact threshold</h3>
-<p>Both eigenvalues are real and below 1. $\lambda_2$ stays above −1 until $g = 6$, so the binding condition is $\lambda_1 &gt; -1$:</p>
-<p>$$\boxed{\ \alpha(a - c) &lt; 2\ }$$</p>
+<h3>Step 2: the eigenvalues</h3>
+<p>This table has two special directions:</p>
+<ul><li><b>(1, 1): both firms move together</b>, both up or both down. Multiplier: $1 - 3\alpha bq^*$.</li>
+<li><b>(1, −1): the firms move oppositely</b>, one up, one down. Multiplier: $1 - \alpha bq^*$.</li></ul>
+<p>At Nash, $bq^* = (a - c)/3$. Using $g = \alpha(a - c)$:</p>
+$$\lambda_1 = 1 - g, \qquad \lambda_2 = 1 - \frac{g}{3}$$
+<div class="derive"><h4>Checking with g = 1.5</h4>
+<p>$\alpha bq^* = g/3 = 0.5$. The Jacobian is $\begin{pmatrix} 1 - 1 &amp; -0.5 \\ -0.5 &amp; 1 - 1 \end{pmatrix} = \begin{pmatrix} 0 &amp; -0.5 \\ -0.5 &amp; 0 \end{pmatrix}$.</p>
+<p>Push both firms up together by 1: the table gives $(0 \times 1 - 0.5 \times 1,\ -0.5 \times 1 + 0) = (-0.5, -0.5)$. Multiplied by −0.5 ✓, matching $\lambda_1 = 1 - 1.5 = -0.5$.</p>
+<p>Push them oppositely, (1, −1): result $(0 + 0.5,\ -0.5 + 0) = (0.5, -0.5)$. Multiplied by 0.5 ✓, matching $\lambda_2 = 1 - 0.5 = 0.5$.</p></div>
+
+<h3>Step 3: the exact threshold</h3>
+<p>Stability needs both multipliers between −1 and 1. $\lambda_2 = 1 - g/3$ stays above −1 until $g = 6$, so the one that fails first is $\lambda_1 = 1 - g$, which reaches −1 at $g = 2$:</p>
+$$\boxed{\ \alpha(a - c) &lt; 2\ }$$
 <table class="tbl"><tr><th>$g = \alpha(a - c)$</th><th>$\lambda_1$</th><th>$\lambda_2$</th><th>Behaviour near Nash</th></tr>
-<tr><td>0.5</td><td>0.5</td><td>0.83</td><td>Smooth, slow convergence (rate 0.83)</td></tr>
-<tr><td>1.5</td><td>−0.5</td><td>0.5</td><td>Fastest convergence (rate 0.5)</td></tr>
-<tr><td>1.9</td><td>−0.9</td><td>0.37</td><td>Converges with strong oscillation</td></tr>
+<tr><td>0.5</td><td>0.5</td><td>0.83</td><td>Smooth, slow convergence (shrinks to 83% per step)</td></tr>
+<tr><td>1.5</td><td>−0.5</td><td>0.5</td><td>Fastest convergence (shrinks to 50% per step)</td></tr>
+<tr><td>1.9</td><td>−0.9</td><td>0.37</td><td>Converges, with strong back-and-forth swings</td></tr>
 <tr><td>2.0</td><td>−1</td><td>0.33</td><td>Flip bifurcation</td></tr>
 <tr><td>2.2</td><td>−1.2</td><td>0.27</td><td>Unstable: a 2-cycle takes over</td></tr></table>
-<p>At $g = 2$, $\lambda_1$ crosses −1: a <b>flip bifurcation</b>. The direction lost is $(1, 1)$, so both firms overshoot <b>together</b>: high output, price crash, low output, price spike, and so on. That is a boom–bust cycle created purely by over-reaction.</p>
+<p>At $g = 2$, $\lambda_1$ crosses −1: a <b>flip bifurcation</b> (Module 3). The direction that fails is (1, 1), so both firms overshoot <b>together</b>: both produce too much → price crashes → both cut back too much → price spikes → both produce too much again. A boom–bust cycle created purely by over-reaction, with no outside shock.</p>
 
 <h3>In real units</h3>
-<p>With $a = 100$, $c = 10$ ($a - c = 90$), firms are stable only if $\alpha &lt; 2/90 \approx 0.022$. A bigger market (larger $a - c$) needs <b>more cautious</b> learning: the same reaction rule that is safe in a small market can destabilize a large one.</p>
+<p>With $a = 100$, $c = 10$ ($a - c = 90$), firms are stable only if:</p>
+$$\alpha &lt; \frac{2}{90} \approx 0.022$$
+<p>A bigger market (larger $a - c$) needs <b>more cautious</b> learning. The same reaction rule that is safe in a small market can destabilize a large one.</p>
 <p class="key">The Nash point of Cournot gradient learning is stable exactly when $\alpha(a - c) &lt; 2$. At the threshold, a flip bifurcation makes both firms overshoot together.</p>
-<p>This analytical threshold is your anchor result: the numerics in the next lesson must show the first split at exactly $\alpha(a - c) = 2$.</p>
+<p>This threshold is your "anchor result": the computer pictures in the next lesson must show the first split at exactly $\alpha(a - c) = 2$.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>$J^* = I + \alpha q^*\begin{pmatrix} -2b &amp; -b \\ -b &amp; -2b\end{pmatrix}$ at Nash.</li>
-<li>Eigenvalues $1 - \alpha(a - c)$ (together) and $1 - \alpha(a - c)/3$ (opposite).</li>
-<li>Stable iff $\alpha(a - c) &lt; 2$; flip bifurcation at 2.</li>
-<li>Fastest convergence at $\alpha(a - c) = 1.5$.</li></ul></div>`;
+<ul><li>At Nash, the eigenvalues are $\lambda_1 = 1 - g$ (together) and $\lambda_2 = 1 - g/3$ (opposite).</li>
+<li>Stable exactly when $g = \alpha(a - c) &lt; 2$.</li>
+<li>At $g = 2$: flip bifurcation, both firms overshoot together (boom–bust).</li>
+<li>With $a - c = 90$: $\alpha$ must be below about 0.022.</li></ul></div>`;
 
 LECTURES.m7l3 = R`
-<h3>After the threshold, numerics take over</h3>
-<p>The Jacobian tells us what happens at $g = \alpha(a - c) = 2$. Beyond that, the behaviour is too complicated for formulas, and we use the bifurcation diagram and the Lyapunov exponent (Module 4). With $a - c = 1$, $b = 1$ and a start near the Nash point:</p>
+<h3>After the threshold, computers take over</h3>
+<p>The Jacobian tells us exactly what happens at $g = \alpha(a - c) = 2$. Beyond that point, the behaviour is too complicated for simple formulas, so we use the bifurcation diagram and the Lyapunov exponent (Module 4). With $a - c = 1$, $b = 1$ and a start near the Nash point:</p>
 <table class="tbl"><tr><th>Learning speed $\alpha(a - c)$</th><th>Behaviour</th></tr>
-<tr><td>below 2</td><td>Convergence to the Nash output</td></tr>
-<tr><td>2 (exactly)</td><td>Flip bifurcation: a 2-cycle is born</td></tr>
-<tr><td>about 2 to 2.5</td><td>Period-doubling cascade: 2 → 4 → 8 …</td></tr>
-<tr><td>about 2.58 to 2.83</td><td>Mostly chaos ($\lambda_1$ up to about 0.4), with periodic windows</td></tr>
-<tr><td>above about 2.83</td><td>Learning breaks down: output leaves the feasible region and collapses</td></tr></table>
+<tr><td>Below 2</td><td>Converges to the Nash output</td></tr>
+<tr><td>Exactly 2</td><td>Flip bifurcation: a 2-cycle is born</td></tr>
+<tr><td>About 2 to 2.5</td><td>Period doubling: 2 → 4 → 8 …</td></tr>
+<tr><td>About 2.58 to 2.83</td><td>Mostly chaos ($\lambda_1$ up to about 0.4), with calm windows</td></tr>
+<tr><td>Above about 2.83</td><td>Learning breaks down: output goes negative and collapses</td></tr></table>
 <p class="muted small">Values computed with the app's simulator ($\lambda_1$ by the Benettin method). Report your own computed values in a paper.</p>
 
-<h3>Why it looks like the logistic map</h3>
-<p>If both firms start equal, they stay equal (the map is symmetric), and $u_1 = u_2 = u$ obeys</p>
-<p>$$u(t+1) = u + g\,u\,(1 - 3u)$$</p>
-<p>Substituting $u = \frac{1 + g}{3g}\,x$ turns this into the logistic map $x(t+1) = r\,x(1 - x)$ with $r = 1 + g$. So:</p>
-<table class="tbl"><tr><th>Cournot $g$</th><th>Logistic $r = 1 + g$</th><th>Event</th></tr>
+<h3>Why it looks exactly like the logistic map</h3>
+<p>If both firms start at the same output, they stay equal forever (the rule treats them the same). Call the shared fraction $u$. Then:</p>
+$$u(t+1) = u + g\,u\,(1 - 3u)$$
+<p>A clever change of scale, $u = \frac{1 + g}{3g}\,x$, turns this into the logistic map from Module 3:</p>
+$$x(t+1) = r\,x(1 - x), \qquad r = 1 + g$$
+<div class="derive"><h4>Matching the events</h4>
+<p>Since $r = 1 + g$, every event of the logistic map happens at $g = r - 1$:</p>
+<table class="tbl small"><tr><th>Cournot $g$</th><th>Logistic $r = 1 + g$</th><th>Event</th></tr>
 <tr><td>2</td><td>3</td><td>First flip</td></tr>
 <tr><td>2.449</td><td>3.449</td><td>Period 4</td></tr>
-<tr><td>2.570</td><td>3.570</td><td>Onset of chaos</td></tr>
+<tr><td>2.570</td><td>3.570</td><td>Chaos begins</td></tr>
 <tr><td>2.828</td><td>3.828</td><td>Period-3 window</td></tr>
-<tr><td>3</td><td>4</td><td>Full chaos, then escape</td></tr></table>
-<p>Along the symmetric direction, the duopoly <b>is</b> a logistic map. Off the diagonal, the second eigen-direction $(1, -1)$ is strongly contracting (eigenvalue $1 - g/3$), so orbits are pulled toward the diagonal and the logistic behaviour dominates. That is why the cascade has exactly the logistic thresholds and Feigenbaum's constant.</p>
+<tr><td>3</td><td>4</td><td>Full chaos, then escape</td></tr></table></div>
+<p>When the firms are equal, the duopoly <b>is</b> a logistic map. And if they start unequal? The "opposite" direction (1, −1) has multiplier $1 - g/3$, which is small, so differences between the firms shrink quickly. The firms are pulled toward moving together, and the logistic behaviour takes over. That is why the cascade has exactly the logistic thresholds and Feigenbaum's ratio 4.669.</p>
 
 <h3>What the firms experience</h3>
-<ul><li><b>2-cycle:</b> alternating high-output and low-output years; prices alternate low and high.</li>
-<li><b>Chaos:</b> outputs and prices jump irregularly; no pattern repeats; forecasting more than a few periods ahead is impossible, even for someone who knows the rule.</li>
-<li><b>Collapse:</b> an overshoot makes a firm's output negative (exit), which in the model means learning breaks down.</li></ul>
+<ul><li><b>2-cycle:</b> high-output years and low-output years alternate; prices alternate low and high.</li>
+<li><b>Chaos:</b> outputs and prices jump around irregularly; no pattern repeats; forecasting more than a few periods ahead is impossible, even for someone who knows the exact rule.</li>
+<li><b>Collapse:</b> a huge overshoot makes a firm's output negative (it would exit the market), which means learning breaks down.</li></ul>
 <p>Open the simulator on the Cournot model and compare it with the logistic map. The cascade is the same universal pattern.</p>
 <p class="key">Beyond $\alpha(a - c) = 2$, Cournot learning follows the logistic period-doubling cascade exactly (with $r = 1 + \alpha(a - c)$): cycles, chaos from about 2.57, windows, and collapse near 3.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>Cascade: 2-cycle at 2, period 4 near 2.45, chaos from about 2.57.</li>
-<li>On the diagonal the map is logistic with $r = 1 + \alpha(a - c)$.</li>
-<li>The opposite-moving direction contracts, so the logistic behaviour dominates.</li>
-<li>Above about 2.83, output can leave the feasible region.</li></ul></div>`;
+<ul><li>Beyond $g = 2$: period doubling, chaos (about 2.58–2.83), then collapse.</li>
+<li>With equal firms, the model is the logistic map with $r = 1 + g$.</li>
+<li>Differences between firms shrink, so the logistic behaviour dominates.</li>
+<li>Chaos means irregular booms and busts that cannot be forecast far ahead.</li></ul></div>`;
 
 LECTURES.m7l4 = R`
 <h3>Seeing each regime</h3>
-<p>Use the simulator to see each regime as a time series and a return map ($q_1(t+1)$ against $q_1(t)$), with $a - c = 1$ so that $\alpha$ is the scaled speed:</p>
+<p>Use the simulator to see each type of behaviour two ways: as a <b>time series</b> (output over time) and as a <b>return map</b> (each output plotted against the next one, $q_1(t+1)$ against $q_1(t)$). With $a - c = 1$, the setting $\alpha$ is the scaled speed $g$.</p>
 <table class="tbl"><tr><th>$\alpha$</th><th>Time series</th><th>Return map</th><th>Meaning</th></tr>
 <tr><td>1.5</td><td>Settles at 1/3</td><td>One dot on the diagonal</td><td>Convergence</td></tr>
 <tr><td>2.2</td><td>Alternates between two values</td><td>Two dots</td><td>Stable 2-cycle</td></tr>
 <tr><td>2.5</td><td>Repeats every 4 periods</td><td>Four dots</td><td>Longer cycle</td></tr>
 <tr><td>2.7</td><td>Never repeats</td><td>A thin curved arc, not a cloud</td><td>Deterministic chaos</td></tr></table>
-<p>The thin arc at $\alpha = 2.7$ is important. Random shocks would scatter points into a cloud. A curve means $q_1(t+1)$ is (almost) a function of $q_1(t)$: the irregularity has a deterministic cause.</p>
+<p>The thin arc at $\alpha = 2.7$ is important. If the irregularity came from random shocks, the points would scatter into a cloud. A curve means each output is (almost) decided by the previous one: the irregularity has a <b>deterministic</b> cause, not a random one.</p>
 
-<h3>Managerial meaning</h3>
-<p>Markets can become volatile <b>without any external shock</b>, purely because firms adjust too aggressively. Two things push the system toward instability:</p>
+<h3>What this means for managers</h3>
+<p>Markets can become volatile <b>without any outside shock</b>, purely because firms adjust too aggressively. Two things push the system toward instability:</p>
 <ul><li><b>Faster reaction</b> (high $\alpha$): reacting to each profit signal more strongly.</li>
-<li><b>Bigger markets</b> (high $a - c$): larger margins make the same percentage rule produce larger swings.</li></ul>
-<p><b>Example: pricing software.</b> A software vendor offers an output-adjustment tool with a "sensitivity" setting. In a market with $a - c = 6000$ pesos, a sensitivity of $\alpha = 0.0004$ per peso gives $\alpha(a - c) = 2.4$: a 2-cycle of booms and busts (and 0.0005 per peso, giving 3.0, would be chaotic and close to collapse). Lowering the setting to 0.0002 gives 1.2: smooth convergence. The vendor should cap the setting at $2/(a - c)$ for each client's market, or better, at $1.5/(a - c)$ for the fastest smooth convergence.</p>
+<li><b>Bigger markets</b> (high $a - c$): bigger margins make the same percentage rule produce bigger swings.</li></ul>
+<div class="derive"><h4>Example: pricing software</h4>
+<p>A software company sells an output-adjustment tool with a "sensitivity" setting $\alpha$. A client's market has $a - c = ₱6{,}000$.</p>
+<table class="tbl small"><tr><th>Sensitivity α (per peso)</th><th>$g = \alpha(a - c)$</th><th>Result</th></tr>
+<tr><td>0.0002</td><td>0.0002 × 6000 = 1.2</td><td>Smooth convergence</td></tr>
+<tr><td>0.00025</td><td>1.5</td><td>Fastest smooth convergence</td></tr>
+<tr><td>0.0004</td><td>2.4</td><td>A 2-cycle of booms and busts</td></tr>
+<tr><td>0.0005</td><td>3.0</td><td>Chaotic, close to collapse</td></tr></table>
+<p>The vendor should cap the setting at $2/(a - c)$ for each client's market. Better still, set it near $1.5/(a - c)$, which gives the fastest smooth convergence.</p></div>
 
 <h3>The research template</h3>
 <p>This worked example is the template for a research paper in this field:</p>
 <ol><li>Define the game.</li>
-<li>Define the learning rule (and justify it).</li>
+<li>Define the learning rule (and explain why it is realistic).</li>
 <li>Find the Nash point and its Jacobian.</li>
 <li>Derive the stability threshold.</li>
-<li>Map the route to chaos numerically.</li>
+<li>Map the route to chaos with the computer.</li>
 <li>Design a controller (next module).</li>
-<li>Interpret for practitioners and test against data.</li></ol>
-<p>Replace "two firms" with "two radios", "two destinations" or "two trading bots", and the same seven steps apply (Modules 10 and 12).</p>
+<li>Explain the meaning for practitioners and test against data.</li></ol>
+<p>Replace "two firms" with "two radios", "two tourist destinations" or "two trading bots", and the same seven steps apply (Modules 10 and 12).</p>
 <p class="key">The return map tells chaos (a thin curve) from noise (a cloud). Volatility can be self-generated by over-reaction; the practical fix is to keep $\alpha(a - c)$ below 2, ideally near 1.5.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>Regimes: convergence (1.5), 2-cycle (2.2), longer cycles (2.5), chaos (2.7).</li>
-<li>A thin return-map curve indicates deterministic chaos.</li>
-<li>Faster reaction and bigger markets both destabilize.</li>
-<li>Seven-step template: game, rule, Jacobian, threshold, cascade, control, interpretation.</li></ul></div>`;
+<ul><li>Return map: one dot = convergence, two dots = 2-cycle, thin curve = chaos, cloud = noise.</li>
+<li>Over-reaction alone can create market volatility.</li>
+<li>Keep $\alpha(a - c)$ below 2, ideally near 1.5.</li>
+<li>The seven-step template works for firms, radios, destinations and trading bots.</li></ul></div>`;
 
-LECTURES.m8l1 = R`
-<h3>Learning as a plant to be controlled</h3>
-<p>Control engineers think of a system as a <b>plant</b> with inputs. Treat the learning system the same way:</p>
-<p>$$x(t+1) = F\big(x(t);\theta\big) + u(t)$$</p>
-<p>$u(t)$ is a control input: anything that changes the next state. The question becomes: which inputs make the desired outcome (usually the Nash equilibrium, or a socially good state) stable?</p>
+LECTURES.m7l5 = R`
+<h3>Where do the numbers come from?</h3>
+<p>The simulators use tidy numbers like $a - c = 1$ and $\alpha = 2.7$. In a research paper, a reviewer will ask: <b>where did your parameters come from?</b> This lesson shows how to get every number of the Cournot learning model from real data, using two resorts in Boracay as the example. (The figures are illustrative; in a real study they come from records.)</p>
 
-<h3>The knobs</h3>
-<table class="tbl"><tr><th>Knob</th><th>Who controls it</th><th>Example</th><th>Lesson</th></tr>
-<tr><td>Learning speed / step size</td><td>Algorithm designer</td><td>Smaller η in pricing software</td><td>Module 7</td></tr>
-<tr><td>Inertia / averaging</td><td>Designer, firm policy</td><td>Move output only partly toward the new target</td><td>Lesson 2</td></tr>
-<tr><td>Feedback of past states</td><td>Designer, regulator</td><td>Delayed feedback control (Pyragas)</td><td>Lesson 3</td></tr>
-<tr><td>Look-ahead / prediction</td><td>Algorithm designer</td><td>Extragradient, optimistic updates</td><td>Lesson 4</td></tr>
-<tr><td>Payoffs and rules</td><td>Regulator, platform</td><td>Taxes, caps, fees that reshape the game</td><td>Lesson 5</td></tr></table>
+<h3>Step 1: the demand line, a and b</h3>
+<p>You need two observations: how much was sold in total and at what price. Suppose:</p>
+<ul><li>On low-season nights, the two resorts together sold <b>400</b> room-nights at <b>₱6,000</b> each.</li>
+<li>On busier nights, they sold <b>600</b> at <b>₱5,000</b>.</li></ul>
+<div class="derive"><h4>Finding b (the slope)</h4>
+<p>$b$ is how much the price drops for each extra room-night sold:</p>
+$$b = \frac{6000 - 5000}{600 - 400} = \frac{1000}{200} = 5$$<p>That is ₱5 per room-night.</p>
+<p>Selling 200 more nights lowered the price by ₱1,000, so each extra night lowers it by ₱5.</p></div>
+<div class="derive"><h4>Finding a (the top price)</h4>
+<p>$a$ is the price where the line would reach zero quantity. From $p = a - bQ$, rearrange: $a = p + bQ$. Using the first observation:</p>
+$$a = 6000 + 5 \times 400 = 8000\ \text{pesos}$$
+<p>Check with the second: $5000 + 5 \times 600 = 8000$ ✓.</p></div>
+<p>With more than two observations, draw the best-fitting straight line through all of them (a method called <b>least squares</b>).</p>
 
-<h3>Two control goals</h3>
-<ul><li><b>Stabilize the equilibrium:</b> make the Nash point attracting where it was unstable.</li>
-<li><b>Control chaos:</b> stabilize one of the many unstable periodic orbits embedded in a chaotic attractor, using small inputs. Classic methods are OGY (Ott, Grebogi and Yorke 1990) and delayed feedback (Pyragas 1992); see the reviews by Boccaletti et al. (2000) and Fradkov and Evans (2005).</li></ul>
+<h3>Step 2: the unit cost c</h3>
+<p>$c$ is the cost of <b>one more</b> room-night: cleaning, laundry, electricity, staff hours. It is <b>not</b> the average cost including the building, because the building is paid for whether or not one more room is sold. From the resorts' accounts, say $c = ₱2{,}000$. Then:</p>
+$$a - c = 8000 - 2000 = 6000\ \text{pesos}$$
 
-<h3>Non-invasive control</h3>
-<p>The best controllers are <b>non-invasive</b>: the control effort goes to zero once the target is reached. The equilibrium itself is unchanged; only its stability is. This matters in economics and engineering: a regulator who wants competitive prices should not move the equilibrium price, only make it reachable.</p>
-<table class="tbl"><tr><th>Controller</th><th>Control at the target</th><th>Invasive?</th></tr>
-<tr><td>Inertia: $u = \kappa(x - F(x))$</td><td>0 (since $x^* = F(x^*)$)</td><td>No</td></tr>
-<tr><td>Delayed feedback: $u = K(x(t) - x(t - 1))$</td><td>0 (no change at a fixed point)</td><td>No</td></tr>
-<tr><td>Constant tax shifting payoffs</td><td>Not zero</td><td>Yes: moves the equilibrium</td></tr></table>
+<h3>Step 3: check the equilibrium</h3>
+$$q^* = \frac{a-c}{3b} = \frac{6000}{15} = 400\ \text{each}$$
+$$p^* = a - 2b\,q^* = 8000 - 2 \times 5 \times 400 = 4000$$
+<p>Profit at Nash: $(4000 - 2000) \times 400 = ₱800{,}000$ per night each. If this is far from what the resorts actually earn, the model or the data needs another look before going further.</p>
 
-<h3>A first example</h3>
-<p>Cournot firms with $\alpha(a - c) = 2.7$ are chaotic. Three possible responses:</p>
-<ul><li>Lower α to below $2/(a - c)$: works, but needs every firm to change its algorithm.</li>
-<li>Add inertia $\kappa &gt; 0.26$ (lesson 2): works and leaves the equilibrium unchanged.</li>
-<li>Impose a quantity cap: changes the outcome itself, possibly away from Nash.</li></ul>
-<p class="key">Viewing learning as a controlled plant gives a menu of knobs: step size, inertia, delayed feedback, look-ahead and game design. Prefer non-invasive controllers that stabilize the target without moving it.</p>
+<h3>Step 4: the learning speed α</h3>
+<p>The learning rule says the <b>percentage</b> change in output equals $\alpha$ times the marginal profit:</p>
+$$\frac{q_i(t+1) - q_i(t)}{q_i(t)} = \alpha\,\big(a - c - 2b\,q_i - b\,q_j\big)$$
+<div class="derive"><h4>Estimating α from one season</h4>
+<p>One season, resort 1 offered <b>300</b> room-nights and resort 2 offered <b>350</b>.</p>
+<p><b>Resort 1's marginal profit:</b> $6000 - 2(5)(300) - 5(350) = 6000 - 3000 - 1750 = ₱1{,}250$. Positive, so adding rooms paid.</p>
+<p><b>Next season</b>, resort 1 offered <b>330</b>: a change of 30, or $30/300 = 0.10$ (10%).</p>
+<p>So: $0.10 = \alpha \times 1250$, giving</p>
+$$\alpha = \frac{0.10}{1250} = 0.00008\ \text{per peso}$$</div>
+<p>With many seasons, use all of them: if $g_t$ is the percentage change and $m_t$ the marginal profit in season $t$, the best estimate is $\hat\alpha = \sum_t m_t g_t \big/ \sum_t m_t^2$ (a regression through zero). Report a range (confidence interval), not just one number.</p>
+
+<h3>Step 5: the one number that matters</h3>
+$$g = \alpha(a-c) = 0.00008 \times 6000 = 0.48$$
+<p>$\alpha$ is "per peso" and $a - c$ is in pesos, so the pesos cancel and $g$ has <b>no units</b>. That is why the simulators can use $a - c = 1$: any market with the same $g$ behaves the same.</p>
+<div class="derive"><h4>What 0.48 tells us</h4>
+<p>$0.48 &lt; 2$, so the resorts converge. The multipliers are $\lambda_1 = 1 - 0.48 = 0.52$ and $\lambda_2 = 1 - 0.48/3 = 0.84$. So a disturbance shrinks to about 84% of its size each season.</p>
+<p>The largest safe learning speed for this market: $\alpha &lt; 2/6000 \approx 0.00033$ per peso. That is about 4 times the current 0.00008. A resort that reacted <b>more than about 4 times</b> as strongly would start a boom-and-bust cycle.</p></div>
+
+<h3>Five rules for parameters in your papers</h3>
+<ol><li>State the <b>units</b> of every parameter (pesos, room-nights, per season).</li>
+<li>Report the <b>unit-free</b> combination ($\alpha(a-c)$ here); it is what decides the behaviour.</li>
+<li>Estimate from <b>many periods</b>, not one, and give a range.</li>
+<li>Run the analysis at the <b>low and high ends</b> of that range: does the behaviour change type?</li>
+<li>Label <b>illustrative</b> numbers clearly, and say how a practitioner would get the real ones.</li></ol>
+<p>The <b>Model builder</b> below does Steps 1–5 for any inputs and then simulates your market. Try the three examples: calm resorts, over-reacting rice mills and chaotic pricing software.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>Controlled learning: $x(t+1) = F(x(t); \theta) + u(t)$.</li>
-<li>Knobs: step size, inertia, delayed feedback, prediction, game design.</li>
-<li>Goals: stabilize the equilibrium, or stabilize an orbit inside chaos.</li>
-<li>Non-invasive control vanishes at the target.</li></ul></div>`;
+<ul><li>$b$ = price drop ÷ quantity increase; $a = p + bQ$.</li>
+<li>$c$ is the cost of one more unit, not the average cost.</li>
+<li>$\alpha$ = percentage change in output ÷ marginal profit.</li>
+<li>Boracay example: $g = 0.48 &lt; 2$, stable; the safe limit is about 4 times higher.</li></ul></div>`;
 
-LECTURES.m8l2 = R`
-<h3>Move only part of the way</h3>
-<p>Ask each firm to keep a fraction $\kappa$ of last round's output and move only the rest of the way toward its learning rule's suggestion. This is called inertia, relaxation, or Mann averaging:</p>
-<p>$$q(t+1) = (1 - \kappa)\,F\big(q(t)\big) + \kappa\,q(t), \qquad 0 \le \kappa &lt; 1$$</p>
-<p>At the Nash point $F(q^*) = q^*$, so the right-hand side is $q^*$: the equilibrium is unchanged (non-invasive).</p>
+/* ============================== MODULE z1: NOISE, DELAYS AND NETWORKS ============================== */
 
-<h3>How inertia moves the eigenvalues</h3>
-<p>The Jacobian becomes $(1 - \kappa)J^* + \kappa I$, so each eigenvalue moves:</p>
-<p>$$\lambda \ \to\ (1 - \kappa)\lambda + \kappa$$</p>
-<p>Geometrically, every eigenvalue is pulled a fraction $\kappa$ of the way toward +1. An eigenvalue at −1.7 with $\kappa = 0.5$ moves to $0.5(-1.7) + 0.5 = -0.35$: back inside the unit circle.</p>
+LECTURES.z1l1 = R`
+<h3>Real learning is noisy</h3>
+<p>So far, learners saw exact payoffs. Real players only see <b>noisy samples</b>: one day's sales (affected by weather), one game's result (affected by luck), one measurement of signal strength (affected by interference). So each learning step looks like:</p>
+$$x(t+1) = x(t) + \eta_t\big[f\big(x(t)\big) + \xi_t\big]$$
+<table class="tbl"><tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>$f(x)$</td><td>The "true" direction of improvement: the average signal</td></tr>
+<tr><td>$\xi_t$</td><td>"xi": random noise, sometimes positive, sometimes negative, averaging zero</td></tr>
+<tr><td>$\eta_t$</td><td>"eta": the step size at time $t$ (it may change over time)</td></tr></table>
 
-<h3>The Cournot case</h3>
-<p>For Cournot learning, $\lambda_1 = 1 - (1 - \kappa)\alpha(a - c)$ and $\lambda_2 = 1 - (1 - \kappa)\alpha(a - c)/3$. The effective learning speed is $g = (1 - \kappa)\alpha(a - c)$, and stability needs $g &lt; 2$:</p>
-<p>$$\kappa_{\min} = 1 - \frac{2}{\alpha(a - c)}$$</p>
+<h3>The ODE method: noise averages out</h3>
+<p>A powerful theory called <b>stochastic approximation</b> (Robbins and Monro 1951; Benaïm 1999; Borkar 2008) gives a clear answer. If the steps get smaller over time in the right way:</p>
+$$\eta_t \to 0, \qquad \sum_t \eta_t = \infty, \qquad \sum_t \eta_t^2 &lt; \infty$$
+<p>then the noisy learning path ends up following the smooth, noise-free flow $\dot x = f(x)$. ("ODE" means "ordinary differential equation", which is another name for a flow.)</p>
+<table class="tbl"><tr><th>Condition</th><th>Meaning</th></tr>
+<tr><td>$\eta_t \to 0$</td><td>Steps get smaller and smaller</td></tr>
+<tr><td>$\sum \eta_t = \infty$</td><td>…but not too fast: the total distance you can travel is unlimited, so you can still reach any target</td></tr>
+<tr><td>$\sum \eta_t^2 &lt; \infty$</td><td>…and fast enough that the total effect of the noise stays limited</td></tr></table>
+<div class="derive"><h4>Which step sizes work?</h4>
+<p>$\eta_t = 1/t$: steps 1, 1/2, 1/3, 1/4, … They shrink. Their sum $1 + 1/2 + 1/3 + \dots$ grows forever (slowly) ✓. Their squares $1 + 1/4 + 1/9 + \dots$ add up to about 1.64, a finite number ✓. <b>Works.</b></p>
+<p>$\eta_t = 0.1$ (constant): never shrinks ✗. <b>Does not satisfy the conditions.</b></p>
+<p>$\eta_t = 1/t^2$: sum is finite (about 1.64), so you might stop before reaching the target ✗.</p></div>
+<p>Why does the noise disappear? Many small random kicks, some forward and some backward, mostly cancel out, like many people pushing a car in random directions: the car barely moves.</p>
+<table class="tbl"><tr><th>The smooth flow $\dot x = f(x)$ has…</th><th>Noisy learning with shrinking steps…</th></tr>
+<tr><td>One stable equilibrium that attracts everything</td><td>Converges to it</td></tr>
+<tr><td>Several stable equilibria</td><td>Converges to one of them, chosen partly by chance</td></tr>
+<tr><td>Unstable equilibria</td><td>Avoids them: the noise pushes it away</td></tr>
+<tr><td>Cycles (like zero-sum replicator)</td><td>Keeps cycling: it follows the cycles, does not converge</td></tr></table>
+<div class="derive"><h4>A simple example: estimating average demand</h4>
+<p>A shop wants to know its average daily sales $\mu$. Each day it sees sales $s_t$ (noisy) and updates its estimate:</p>
+$$x(t+1) = x(t) + \frac{1}{t+1}\big(s_t - x(t)\big)$$
+<p>This is exactly the <b>running average</b> of all days so far. Here $f(x) = \mu - x$ (move toward the true average), and the estimate converges to $\mu$.</p>
+<p>Example: sales of 10, 14, 12 give estimates 10, then $10 + \frac12(14 - 10) = 12$, then $12 + \frac13(12 - 12) = 12$. The average of 10, 14, 12 is 12 ✓.</p></div>
 
-<h3>The fastest convergence</h3>
-<p>The convergence rate is $\max(|\lambda_1|, |\lambda_2|)$. With $g = (1 - \kappa)\alpha(a - c)$, $\lambda_1 = 1 - g$ and $\lambda_2 = 1 - g/3$. For small $g$, $\lambda_2$ is larger; as $g$ grows, $\lambda_1$ becomes negative and its size grows. The worst of the two is smallest when they are equal in size and opposite in sign:</p>
-<p>$$1 - g = -(1 - g/3) \ \Rightarrow\ 2 = \tfrac{4g}{3} \ \Rightarrow\ g = \tfrac32$$</p>
-<p>Then $\lambda_1 = -0.5$, $\lambda_2 = 0.5$: the deviation halves every round. Solving $(1 - \kappa)\alpha(a - c) = 1.5$:</p>
-<p>$$\kappa^* = 1 - \frac{1.5}{\alpha(a - c)}$$</p>
+<h3>Constant steps: the noise never fully disappears</h3>
+<p>Many algorithms keep a <b>constant</b> step $\eta$ so they can keep adapting to change. Then the state settles into a <b>noisy cloud</b> around the equilibrium instead of a point. For a simple pull toward the equilibrium of strength $\mu$ and noise of size $\sigma$ (sigma, the standard deviation), the size of the cloud is:</p>
+$$\text{Var}(x) = \frac{\eta\,\sigma^2}{2\mu - \eta\mu^2}$$
+<p>"Var" is the <b>variance</b>: the average squared distance from the centre. Its square root (the standard deviation) is the typical distance.</p>
+<table class="tbl"><tr><th>Step $\eta$ (with $\mu = 1$, $\sigma = 1$)</th><th>Variance</th><th>Typical distance</th></tr>
+<tr><td>0.1</td><td>$0.1/(2 - 0.1) = 0.1/1.9 = 0.053$</td><td>0.23</td></tr>
+<tr><td>0.01</td><td>$0.01/1.99 = 0.005$</td><td>0.071</td></tr>
+<tr><td>1.9</td><td>$1.9/(3.8 - 3.61) = 1.9/0.19 = 10$</td><td>3.2</td></tr></table>
+<p><b>Small steps:</b> a tight cloud, but slow to follow changes. <b>Steps near the stability limit</b> ($\eta\mu = 2$): the cloud explodes, because the multiplier $1 - \eta\mu$ is close to −1, so the system barely recovers between kicks. This gives an <b>early warning</b>: fluctuations grow before a flip bifurcation happens.</p>
 
-<h3>Taming chaotic firms</h3>
-<p>Firms with $\alpha(a - c) = 2.7$ are chaotic.</p>
-<table class="tbl"><tr><th>$\kappa$</th><th>Effective $g = 2.7(1 - \kappa)$</th><th>$\lambda_1$</th><th>Outcome</th></tr>
-<tr><td>0</td><td>2.70</td><td>−1.70</td><td>Chaos</td></tr>
-<tr><td>0.2</td><td>2.16</td><td>−1.16</td><td>Stable 2-cycle (still no convergence)</td></tr>
-<tr><td>0.26</td><td>2.00</td><td>−1.00</td><td>Threshold: $\kappa_{\min} = 1 - 2/2.7 \approx 0.26$</td></tr>
-<tr><td>0.44</td><td>1.51</td><td>−0.51</td><td>Fastest convergence: $\kappa^* = 1 - 1.5/2.7 \approx 0.44$</td></tr>
-<tr><td>0.8</td><td>0.54</td><td>0.46</td><td>Converges, but slowly ($\lambda_2 = 0.82$)</td></tr></table>
-<p>Too little inertia leaves cycles; too much makes convergence sluggish. The best value balances the two eigenvalues.</p>
-
-<h3>Inertia in practice</h3>
-<ul><li>Firms: change production plans only partly each quarter; adjustment costs act as natural inertia.</li>
-<li>Algorithms: momentum-free "damped" updates; exponential smoothing of targets.</li>
-<li>Networks: partial power updates in wireless power control (Module 10).</li></ul>
-<p class="key">Inertia $\kappa$ pulls every eigenvalue toward +1 without moving the equilibrium. For Cournot learning, $\kappa &gt; 1 - 2/\alpha(a - c)$ stabilizes, and $\kappa^* = 1 - 1.5/\alpha(a - c)$ converges fastest.</p>
-<p>In the simulator, set α = 2.7 (chaos), then raise κ. Watch chaos become cycles and then convergence exactly when $(1 - \kappa)\alpha$ drops below 2.</p>
+<h3>Noise and chaos together</h3>
+<ul><li>Near a bifurcation, noise blurs it: small cycles appear "early" as noisy oscillations.</li>
+<li>In chaotic regimes, small noise usually does not change the overall statistics, but it changes the individual path completely.</li>
+<li>Noise can help: it can knock learners out of poor equilibria or unstable points.</li></ul>
+<p class="key">With decreasing steps, noisy learning follows the deterministic flow (the ODE method). With constant steps, it forms a noise cloud whose size grows sharply near the stability limit.</p>
+<p>The simulator runs noisy Cournot learning with decreasing or constant steps and shows the noise cloud.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>Inertia: $q(t+1) = (1 - \kappa)F(q) + \kappa q$; equilibrium unchanged.</li>
-<li>Eigenvalues move: $\lambda \to (1 - \kappa)\lambda + \kappa$.</li>
-<li>Minimum: $\kappa_{\min} = 1 - 2/\alpha(a - c)$; fastest: $\kappa^* = 1 - 1.5/\alpha(a - c)$.</li>
-<li>Chaotic firms at 2.7 need $\kappa &gt; 0.26$; best $\kappa \approx 0.44$.</li></ul></div>`;
+<ul><li>Noisy update: $x(t+1) = x + \eta_t[f(x) + \xi_t]$.</li>
+<li>With shrinking steps (like $1/t$), noisy learning follows the smooth flow.</li>
+<li>Noise does not cure cycles: learning still follows them.</li>
+<li>Constant step: cloud size $\eta\sigma^2/(2\mu - \eta\mu^2)$, exploding near the stability limit.</li></ul></div>`;
 
-LECTURES.m8l3 = R`
-<h3>Feedback without a model</h3>
-<p><b>Delayed feedback control</b> (Pyragas 1992) adds a term proportional to the difference between the current state and the state one period ago:</p>
-<p>$$x(t+1) = f\big(x(t)\big) + K\big(x(t) - x(t-1)\big)$$</p>
-<p>At a fixed point the difference is zero, so the control is non-invasive. It needs no model of $f$, only measurements: perfect for systems whose equations are unknown.</p>
+LECTURES.z1l2 = R`
+<h3>Better, not perfect</h3>
+<p>A best response is very sharp: even a tiny payoff difference flips the choice completely. If Paper earns 0.01 more than Rock, a best-responder picks Paper 100% of the time. Real people and many algorithms choose more <b>softly</b>: better actions more often, but not always.</p>
+<p>The standard model of soft choice is the <b>logit</b> (also called softmax) response:</p>
+$$x_i = \frac{e^{\beta\,u_i}}{\sum_k e^{\beta\,u_k}}$$
+<table class="tbl"><tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>$u_i$</td><td>The payoff of action $i$</td></tr>
+<tr><td>$\beta$</td><td>"beta": the <b>rationality</b> (intensity of choice). How sharply the player prefers better actions</td></tr>
+<tr><td>$x_i$</td><td>The probability of choosing action $i$</td></tr></table>
+<div class="derive"><h4>How β changes choices</h4>
+<p>Two actions with payoffs 1 and 2:</p>
+<table class="tbl small"><tr><th>β</th><th>Probability of the better action</th><th>Behaviour</th></tr>
+<tr><td>0</td><td>$e^0 / (e^0 + e^0) = 0.5$</td><td>Completely random</td></tr>
+<tr><td>1</td><td>$e^2/(e^1 + e^2) = 0.73$</td><td>Leans toward better</td></tr>
+<tr><td>5</td><td>$e^{10}/(e^5 + e^{10}) = 0.993$</td><td>Almost always better</td></tr>
+<tr><td>Very large</td><td>→ 1</td><td>Best response</td></tr></table></div>
 
-<h3>Analysis</h3>
-<p>Linearize with slope $s = f'(x^*)$. The deviation $z$ obeys $z(t+1) = (s + K)z(t) - Kz(t-1)$, a second-order recursion with characteristic polynomial</p>
-<p>$$\lambda^2 - (s + K)\lambda + K = 0$$</p>
-<p>For $\lambda^2 + c_1\lambda + c_0 = 0$, the Jury conditions (both roots inside the unit circle) are $|c_0| &lt; 1$, $1 + c_1 + c_0 &gt; 0$ and $1 - c_1 + c_0 &gt; 0$. Here $c_1 = -(s + K)$ and $c_0 = K$:</p>
-<ol><li>$|K| &lt; 1$.</li>
-<li>$1 - (s + K) + K = 1 - s &gt; 0$, i.e. $s &lt; 1$: true for an overshooting (flip-type) instability.</li>
-<li>$1 + (s + K) + K = 1 + s + 2K &gt; 0$, i.e. $K &gt; -\frac{1 + s}{2}$.</li></ol>
-<p>For the logistic map, $s = 2 - r$, so the window is</p>
-<p>$$\frac{r - 3}{2} &lt; K &lt; 1$$</p>
-<table class="tbl"><tr><th>$r$</th><th>Slope $s$</th><th>Gain window</th></tr>
-<tr><td>3.2</td><td>−1.2</td><td>0.1 &lt; K &lt; 1</td></tr>
-<tr><td>3.5</td><td>−1.5</td><td>0.25 &lt; K &lt; 1</td></tr>
-<tr><td>3.8</td><td>−1.8</td><td>0.4 &lt; K &lt; 1</td></tr>
-<tr><td>4.0</td><td>−2.0</td><td>0.5 &lt; K &lt; 1</td></tr></table>
-<p><b>Check $r = 3.8$, $K = 0.6$:</b> $\lambda^2 - (-1.8 + 0.6)\lambda + 0.6 = \lambda^2 + 1.2\lambda + 0.6 = 0$, so $\lambda = -0.6 \pm \sqrt{0.36 - 0.6} = -0.6 \pm 0.49i$, with $|\lambda| = \sqrt{0.6} = 0.77 &lt; 1$. Stable. ✓</p>
-<p>In theory any $K$ in the window stabilizes the hidden fixed point; in practice the basin of attraction is limited, so values near the low end usually work best from a chaotic start. For a Cournot duopoly, apply the same feedback to each firm's output.</p>
+<h3>Quantal response equilibrium</h3>
+<p>A <b>logit quantal response equilibrium</b> (QRE, McKelvey and Palfrey 1995) is a situation where every player's strategy is the logit response to the others' strategies. It is a "soft" Nash equilibrium: a fixed point of soft best responses.</p>
+<p>It is also exactly where Q-learning with exploration and smooth fictitious play come to rest (Module 5). As $\beta$ grows very large, QREs approach Nash equilibria.</p>
 
-<h3>OGY: tiny, well-timed nudges</h3>
-<p>Ott, Grebogi and Yorke (1990) proposed a different approach. A chaotic attractor contains infinitely many unstable periodic orbits, and the chaotic trajectory comes close to each of them again and again. So:</p>
-<ol><li>Wait until the trajectory comes close to the target orbit.</li>
-<li>Apply a tiny, computed change to a parameter that pushes the state onto the orbit's stable direction.</li>
-<li>Repeat when it drifts.</li></ol>
-<p>OGY needs a local model (the Jacobian at the target and the sensitivity to the parameter) but uses very small inputs. For the logistic map at $r = 3.9$, changes of only about 2% in $r$, applied when $x$ is within 0.01 of the fixed point, capture and hold the orbit at $x^* = 0.744$.</p>
-<table class="tbl"><tr><th></th><th>Delayed feedback</th><th>OGY</th></tr>
-<tr><td>Needs a model?</td><td>No</td><td>Yes (local)</td></tr>
-<tr><td>Acts</td><td>Every step</td><td>Only near the target</td></tr>
-<tr><td>Effort at target</td><td>Zero</td><td>Zero</td></tr>
-<tr><td>Main limit</td><td>Gain window; limited basin</td><td>Waiting time; noise sensitivity</td></tr></table>
-<p class="key">Delayed feedback adds $K(x(t) - x(t-1))$: model-free, non-invasive, stable for $\frac{r-3}{2} &lt; K &lt; 1$ in the logistic map. OGY waits for the orbit to come close, then nudges a parameter slightly.</p>
+<h3>β as a bifurcation setting: a coordination game</h3>
+<p>Two players each choose A or B. They each get 1 if they match, 0 otherwise. (Think of two friends choosing which café to meet at.) Let $p$ be the probability of choosing A (both players are alike). Then:</p>
+<ul><li>Payoff of A = probability the other picks A = $p$.</li>
+<li>Payoff of B = $1 - p$.</li></ul>
+<p>The logit response to these payoffs gives the QRE condition:</p>
+$$p = \frac{1}{1 + e^{-\beta(2p - 1)}}$$
+<ul><li>$p = \frac12$ is always a solution (by symmetry: if the other is 50/50, A and B pay the same).</li>
+<li>The slope of the right side at $p = \frac12$ is $\beta \times 2 \times \frac14 = \frac{\beta}{2}$.</li></ul>
+<table class="tbl"><tr><th>β</th><th>QREs (values of p)</th><th>Picture</th></tr>
+<tr><td>1</td><td>0.5 only</td><td>Too noisy to coordinate</td></tr>
+<tr><td>2</td><td>0.5 (critical point)</td><td>Pitchfork bifurcation</td></tr>
+<tr><td>3</td><td>0.071, 0.5, 0.929</td><td>Two coordinated equilibria appear; the middle one is unstable</td></tr>
+<tr><td>5</td><td>0.007, 0.5, 0.993</td><td>Close to the pure Nash equilibria</td></tr></table>
+<div class="derive"><h4>Checking p = 0.929 at β = 3</h4>
+<p>$2p - 1 = 0.858$. Times β: $3 \times 0.858 = 2.574$. Then $e^{-2.574} = 0.076$. So the right side is $1/(1 + 0.076) = 0.929$ ✓.</p></div>
+<p>If players learn by moving toward their logit response, the middle QRE ($p = \frac12$) is stable while its slope $\beta/2 &lt; 1$, and unstable once $\beta &gt; 2$. At $\beta = 2$ there is a <b>pitchfork bifurcation</b>: one resting point splits into three, like the prongs of a fork. As players become more rational, the population suddenly "chooses" a convention (everyone A or everyone B). Below the threshold, coordination fails, not because the game changed, but because choices are too noisy.</p>
+
+<h3>Exploration can create or destroy cycles</h3>
+<p>In Q-learning (Module 5), the amount of exploration acts like $1/\beta$. In zero-sum games, exploration calms the rotation and helps learning settle near the centre. But in some other games, reducing exploration (raising $\beta$) makes the QRE unstable through a <b>Hopf bifurcation</b>, creating a repeating cycle (Kianercy and Galstyan 2012). So "more rational" agents can produce <b>more</b> volatility!</p>
+<table class="tbl"><tr><th>Game</th><th>Low β (noisy)</th><th>High β (sharp)</th></tr>
+<tr><td>Coordination</td><td>One mixed QRE</td><td>Pitchfork: conventions emerge</td></tr>
+<tr><td>Zero-sum RPS</td><td>Converges to the centre</td><td>Approaches endless cycling</td></tr>
+<tr><td>Some general games</td><td>Stable QRE</td><td>Hopf: cycles</td></tr></table>
+<p class="key">Soft (logit) choices replace Nash equilibria with quantal response equilibria. The rationality β is a bifurcation parameter: pitchforks create conventions, Hopf bifurcations create cycles.</p>
+<p>The simulator plots the QREs of the coordination game against β and runs logit learning from any start.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>Pyragas: $x(t+1) = f(x) + K(x(t) - x(t-1))$.</li>
-<li>Characteristic polynomial $\lambda^2 - (s + K)\lambda + K = 0$; Jury gives the gain window.</li>
-<li>Logistic map: $\frac{r-3}{2} &lt; K &lt; 1$.</li>
-<li>OGY: small parameter nudges near the target orbit.</li></ul></div>`;
+<ul><li>Logit response: $x_i \propto e^{\beta u_i}$; β = 0 random, large β best response.</li>
+<li>A QRE is a fixed point of logit responses: a "soft" Nash equilibrium.</li>
+<li>Coordination game: pitchfork at β = 2; above it, conventions emerge.</li>
+<li>Higher β can create Hopf cycles in some games.</li></ul></div>`;
 
-LECTURES.m8l4 = R`
-<h3>When slowing down is not enough</h3>
-<p>In zero-sum or rotation-dominated games, damping the step size does not help: simultaneous gradient steps <b>always</b> spiral out (Module 5). The cure is to <b>anticipate</b> the opponent. Take the simplest zero-sum game, $f(x, y) = xy$: X minimizes, Y maximizes, and the equilibrium is the origin.</p>
+LECTURES.z1l3 = R`
+<h3>Who interacts with whom</h3>
+<p>In many real systems, each player interacts only with <b>neighbours</b>: shops compete with nearby shops, Wi-Fi routers interfere with nearby routers, firms trade with their partners. The pattern of who is connected to whom is called a <b>network</b> (or <b>graph</b>): dots (players) joined by lines (connections). Its shape strongly affects learning.</p>
+<p>We describe a network with an <b>adjacency matrix</b> $G$: a table where $G_{ij} = 1$ if players $i$ and $j$ are neighbours, and 0 if not.</p>
 
-<h3>Why simultaneous GDA spirals out</h3>
-<p>The gradients are $\partial f/\partial x = y$ and $\partial f/\partial y = x$. Simultaneous gradient descent–ascent (GDA): $x' = x - \eta y$, $y' = y + \eta x$. Write $z = x + iy$. Then</p>
-<p>$$z' = (x - \eta y) + i(y + \eta x) = (1 + i\eta)z$$</p>
-<p>Each step multiplies the distance by $|1 + i\eta| = \sqrt{1 + \eta^2} &gt; 1$:</p>
-<p>$$\|z(t+1)\| = \sqrt{1 + \eta^2}\,\|z(t)\|$$</p>
-<p><b>Example $\eta = 0.1$:</b> factor 1.005; after 300 steps $1.005^{300} \approx 4.4$, so a start at distance 1.414 ends near 6.3.</p>
+<h3>A network Cournot game</h3>
+<p>Each firm $i$ competes only with its neighbours $N(i)$:</p>
+$$\pi_i = q_i\Big(a - c - b\,q_i - \delta b\sum_{j \in N(i)} q_j\Big)$$
+<table class="tbl"><tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>$N(i)$</td><td>The set of firm $i$'s neighbours</td></tr>
+<tr><td>$\sum_{j\in N(i)} q_j$</td><td>The total output of all of $i$'s neighbours</td></tr>
+<tr><td>$\delta$</td><td>"delta": how strongly neighbours' output lowers your price (0 = not at all, 1 = as much as your own)</td></tr></table>
+<p>Each firm uses gradient learning, as in Module 7: $q_i(t+1) = q_i + \alpha q_i \times (\text{marginal profit})$.</p>
 
-<h3>Four methods compared</h3>
-<table class="tbl"><tr><th>Method</th><th>Update</th><th>Result on $f = xy$</th></tr>
-<tr><td>Simultaneous GDA</td><td>$x' = x - \eta y$, $y' = y + \eta x$</td><td>Spirals out (× $\sqrt{1 + \eta^2}$ per step)</td></tr>
-<tr><td>Alternating GDA</td><td>$x' = x - \eta y$, $y' = y + \eta x'$</td><td>Bounded cycles, no convergence</td></tr>
-<tr><td>Extragradient (Korpelevich 1976)</td><td>Trial step, then update with the gradient at the trial point</td><td>Converges</td></tr>
-<tr><td>Optimistic GDA (Daskalakis et al. 2018)</td><td>$x' = x - 2\eta\nabla_t + \eta\nabla_{t-1}$</td><td>Converges</td></tr></table>
+<h3>Stability depends on the network's eigenvalues</h3>
+<p>Suppose every firm has the same number of neighbours, $d$ (a "regular" network). Then the equilibrium output is $q^* = \frac{a - c}{(2 + \delta d)b}$, and the multipliers (eigenvalues) of learning near the equilibrium come directly from the eigenvalues $\mu$ of the network's adjacency matrix:</p>
+$$\lambda = 1 - g\,\frac{2 + \delta\mu}{2 + \delta d}, \qquad g = \alpha(a - c)$$
+<p>Every network eigenvalue $\mu$ describes one "pattern" of movement across the network:</p>
+<ul><li>The <b>largest</b> network eigenvalue is $\mu = d$: <b>everyone moving together</b>. It gives $\lambda = 1 - g$, the same as the duopoly. So the familiar condition $g &lt; 2$ still applies.</li>
+<li>The <b>smallest</b> eigenvalue $\mu_{\min}$ (most negative): <b>neighbours moving opposite</b> to each other. It gives $\lambda = 1 - g\frac{2 + \delta\mu_{\min}}{2 + \delta d}$.</li></ul>
+<p>Here is the surprise: if $2 + \delta\mu_{\min} &lt; 0$, this multiplier is bigger than 1 <b>for every learning speed</b>. The equilibrium is unstable no matter how slowly firms learn!</p>
+<p class="key">The smallest eigenvalue of the network matters: the interior equilibrium can be stable only if $2 + \delta\mu_{\min} &gt; 0$ (Bramoullé, Kranton and D'Amours 2014 found the same eigenvalue governs uniqueness and stability in network games).</p>
 
-<h3>Extragradient: look before you leap</h3>
-<p>$$\hat z = z - \eta\,\omega(z), \qquad z' = z - \eta\,\omega(\hat z)$$</p>
-<p>(Here $\omega$ is the vector field each player follows: $(y, -x)$ for this game, written as a descent direction.) The first step is a trial; the second uses the gradient at the trial point. For $f = xy$, one extragradient step multiplies $z$ by $1 - \eta^2 + i\eta$, whose size is $\sqrt{(1 - \eta^2)^2 + \eta^2} = \sqrt{1 - \eta^2 + \eta^4}$. For $\eta = 0.1$: $\sqrt{0.9901} = 0.995 &lt; 1$. It converges.</p>
+<h3>Three example networks (δ = 1)</h3>
+<table class="tbl"><tr><th>Network</th><th>$d$</th><th>Network eigenvalues</th><th>$2 + \mu_{\min}$</th><th>Equilibrium</th></tr>
+<tr><td>4 firms, all connected</td><td>3</td><td>3, −1, −1, −1</td><td>1</td><td>Stable if $g &lt; 2$</td></tr>
+<tr><td>Ring of 5 firms</td><td>2</td><td>2, 0.62, 0.62, −1.62, −1.62</td><td>0.38</td><td>Stable if $g &lt; 2$, but slow to settle</td></tr>
+<tr><td>Two groups of 3, each firm linked to all 3 in the other group ($K_{3,3}$)</td><td>3</td><td>3, 0, 0, 0, 0, −3</td><td>−1</td><td>Unstable for every $g$</td></tr></table>
+<div class="derive"><h4>Why the two-group network fails</h4>
+<p>Each firm in group 1 competes with all three firms in group 2, and vice versa. Suppose group 1 produces a little more. Group 2's prices fall, so group 2 cuts back. That raises group 1's prices, so group 1 expands further. Then group 2 cuts back more…</p>
+<p>The push pattern (+, +, +, −, −, −) keeps growing. The market splits into one active group and one idle group. This pattern is exactly the eigenvector for $\mu_{\min} = -3$.</p></div>
+<div class="derive"><h4>The ring of 5: a slow pattern</h4>
+<p>With $g = 1.5$:</p>
+<p><b>Together pattern:</b> $\lambda = 1 - 1.5 = -0.5$. Pushes shrink by 50% per round.</p>
+<p><b>Opposite pattern:</b> $\lambda = 1 - 1.5 \times \frac{0.38}{4} = 1 - 0.14 = 0.86$. Pushes shrink by only 14% per round. This pattern takes much longer to die out.</p></div>
 
-<h3>Optimism: use the last gradient as a predictor</h3>
-<p>$$z(t+1) = z(t) - 2\eta\,\omega\big(z(t)\big) + \eta\,\omega\big(z(t-1)\big)$$</p>
-<p>Optimistic GDA takes the current gradient twice and subtracts the previous one, an estimate of where the gradient is heading. It needs only one gradient per step (cheaper than extragradient) and also converges on $f = xy$ for small $\eta$.</p>
-
-<h3>The control-theory view</h3>
-<p>Rotation is a phase-lag problem: each player responds to where the other <b>was</b>, so responses arrive a quarter turn late and keep the orbit circling. Optimism uses the previous gradient as a predictor, like adding <b>derivative action</b> in a PID controller, which cancels the lag. Extragradient does the same with an explicit look-ahead step. These ideas came from optimization and are now standard in GAN training and multi-agent reinforcement learning.</p>
-<p class="key">For rotational games, use look-ahead: extragradient and optimistic gradient methods converge where simultaneous gradient descent–ascent spirals out.</p>
+<h3>The Theocharis problem</h3>
+<p>A classic result (Theocharis 1960): with simple <b>best-response</b> learning in a market where everyone competes with everyone, Cournot competition is stable with 2 firms, borderline with 3, and unstable with 4 or more. The reason: the best-response multiplier is $-(n - 1)/2$, which is bigger than 1 in size when $n \ge 4$.</p>
+<p>Gradient learning with small steps avoids this, because its condition $g &lt; 2$ does not depend on the number of firms. The learning rule and the network work together to decide stability.</p>
+<p>The simulator lets you pick a network and a learning speed and shows the eigenvalues and the outputs over time.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>On $f = xy$, simultaneous GDA grows by $\sqrt{1 + \eta^2}$ per step.</li>
-<li>Alternating GDA cycles; extragradient and optimistic GDA converge.</li>
-<li>Extragradient shrinks by $\sqrt{1 - \eta^2 + \eta^4}$ per step on $f = xy$.</li>
-<li>Prediction cancels the phase lag behind rotation.</li></ul></div>`;
+<ul><li>A network says who competes with whom; $G$ is its adjacency matrix.</li>
+<li>Learning multipliers: $\lambda = 1 - g(2 + \delta\mu)/(2 + \delta d)$, one per network eigenvalue.</li>
+<li>Stability needs $g &lt; 2$ and $2 + \delta\mu_{\min} &gt; 0$.</li>
+<li>Two-group networks can make the equilibrium unstable at any learning speed.</li></ul></div>`;
 
-LECTURES.m8l5 = R`
-<h3>When you cannot change the algorithms</h3>
-<p>Competing firms will not let a regulator rewrite their pricing software. But a regulator or a platform can change the <b>game</b>: the rules, fees, caps and information that shape payoffs. This is mechanism-level control.</p>
-<table class="tbl"><tr><th>Problem in the dynamics</th><th>Design remedy</th></tr>
-<tr><td>Overshooting (flip bifurcation)</td><td>Slow the information flow: update prices less often, minimum holding periods; adjustment costs act like inertia</td></tr>
-<tr><td>Rotation (zero-sum-like structure)</td><td>Add a common-interest component: shared rewards, cooperative contracts, so the game moves toward a potential game</td></tr>
-<tr><td>Chaos from strong competition</td><td>Caps, quotas or taxes that make payoffs more concave around the target (Pigouvian taxes)</td></tr>
-<tr><td>Learning that needs to settle eventually</td><td>Decreasing step sizes (stochastic approximation)</td></tr>
-<tr><td>Collusion by algorithms</td><td>Monitoring, mandated exploration, randomized audits (Module 10)</td></tr></table>
+LECTURES.z1l4 = R`
+<h3>Acting on old information</h3>
+<p>Real players rarely see today's situation. Sales reports arrive a month late. Network measurements lag. Tourism bookings reflect last season. When learning uses <b>delayed</b> (old) information, overshooting gets worse, like adjusting the shower temperature when the water takes a few seconds to change: you keep turning the knob too far.</p>
 
-<h3>Why concavity stabilizes</h3>
-<p>Suppose a regulator adds a quadratic penalty $-\frac{\gamma}{2}(q_i - \bar q)^2$ to each firm's payoff, where $\bar q$ is the target output. The game Jacobian gains $-\gamma I$:</p>
-<p>$$H \ \to\ H - \gamma I$$</p>
-<p>Every eigenvalue's real part shifts left by $\gamma$, strengthening the climbing part relative to rotation. In continuous time this always helps. In discrete time, beware: shifting left also pushes eigenvalues of $I + \eta H$ toward −1, so the step size must stay small enough.</p>
-<p><b>Example: a rotational game.</b> $H = \begin{pmatrix} 0 &amp; 1 \\ -1 &amp; 0 \end{pmatrix}$ has eigenvalues $\pm i$: pure rotation, unstable for any gradient step. With $\gamma = 0.5$: eigenvalues $-0.5 \pm i$. With $\eta = 0.5$: $|1 + 0.5(-0.5 \pm i)| = |0.75 \pm 0.5i| = 0.90 &lt; 1$. Stable. A modest penalty turned divergence into convergence. If the target $\bar q$ is the Nash output, the penalty is zero at equilibrium: non-invasive.</p>
+<h3>A delayed learning rule</h3>
+<p>Take the Cournot "together" pattern from Module 7, where a small push $z$ away from equilibrium obeys $z(t+1) = z(t) - g\,z(t)$, with $g = \alpha(a - c)$. Now suppose firms react to marginal profits observed $d$ periods ago:</p>
+$$z(t+1) = z(t) - g\,z(t - d)$$
+<p>$z(t - d)$ is the push from $d$ periods in the past. The exact stability limit is known:</p>
+$$g &lt; 2\sin\!\Big(\frac{\pi}{2(2d + 1)}\Big)$$
+<p>($\sin$ is the sine function from trigonometry; $\pi \approx 3.14$.)</p>
+<table class="tbl"><tr><th>Delay $d$ (periods)</th><th>Largest stable $g$</th><th>Compared with no delay</th></tr>
+<tr><td>0</td><td>$2\sin(\pi/2) = 2 \times 1 = 2$</td><td>100%</td></tr>
+<tr><td>1</td><td>$2\sin(\pi/6) = 2 \times 0.5 = 1$</td><td>50%</td></tr>
+<tr><td>2</td><td>$2\sin(\pi/10) = 2 \times 0.309 = 0.618$</td><td>31%</td></tr>
+<tr><td>3</td><td>$2\sin(\pi/14) = 2 \times 0.223 = 0.445$</td><td>22%</td></tr></table>
+<p>A one-period delay <b>halves</b> the safe learning speed. Firms that were safe at $g = 1.5$ with fresh data become unstable with data one period old.</p>
+<div class="derive"><h4>Checking d = 1 (optional)</h4>
+<p>Try a solution of the form $z(t) = \lambda^t$. Then $\lambda^{t+1} = \lambda^t - g\lambda^{t-1}$. Divide by $\lambda^{t-1}$: $\lambda^2 = \lambda - g$, so $\lambda^2 - \lambda + g = 0$.</p>
+<p>For a quadratic $\lambda^2 + c_1\lambda + c_0 = 0$ (here $c_1 = -1$, $c_0 = g$), both roots are inside the unit circle when $|c_0| &lt; 1$, $1 + c_1 + c_0 &gt; 0$ and $1 - c_1 + c_0 &gt; 0$. These give $g &lt; 1$, $g &gt; 0$ and $2 + g &gt; 0$. The one that matters is <b>$g &lt; 1$</b> ✓.</p>
+<p>At $g = 1$, the roots are complex numbers of size 1 (at angles ±60°), so the instability is a <b>slow oscillation</b> with period 6, not a 2-cycle flip.</p></div>
+<p>So delays turn overshooting into slower <b>oscillations</b>. This kind of instability is called a <b>Neimark–Sacker bifurcation</b> (Module 3).</p>
 
-<h3>Decreasing step sizes</h3>
-<p>If learning must settle eventually, use step sizes that shrink over time with</p>
-<p>$$\eta_t \to 0, \qquad \sum_t \eta_t = \infty, \qquad \sum_t \eta_t^2 &lt; \infty$$</p>
-<p>The first condition removes overshooting; the second makes sure learning still travels far enough; the third controls accumulated noise. $\eta_t = 1/t$ satisfies all three. Stochastic approximation theory (Benaïm 1999) then says the learning path tracks the continuous-time flow. Caution: if the flow itself cycles (zero-sum replicator), decreasing steps make learning track the cycles, not converge. Module 8 explains this in detail.</p>
-<p class="key">Regulators and platforms can stabilize learning by redesigning the game: slower information, common-interest components, concave penalties and decreasing step sizes. A penalty $\gamma$ shifts the game Jacobian by $-\gamma I$.</p>
+<h3>Memory: averaging the past</h3>
+<p>Memory is different from delay. A learner with memory <b>averages</b> past signals (like fictitious play, or a moving average). It reacts to smoothed information.</p>
+<ul><li><b>Moderate memory</b> acts like inertia (resistance to sudden change) and stabilizes.</li>
+<li><b>Very long memory</b> makes the learner slow to notice change. And in competitive games, long memory makes responses sharper, which supports cycles and chaos (Galla and Farmer, Module 6).</li></ul>
+<table class="tbl"><tr><th>Ingredient</th><th>Typical effect on stability</th></tr>
+<tr><td>Delay in information</td><td>Destabilizing: lower safe learning speed, oscillations</td></tr>
+<tr><td>Short averaging (inertia)</td><td>Stabilizing</td></tr>
+<tr><td>Long memory in competitive games</td><td>Can destabilize (sharper responses)</td></tr></table>
+
+<h3>Two speeds: fast and slow learners</h3>
+<p>If one player learns much more slowly than the other, the fast player is always near its best response. So the slow player effectively faces a one-player problem: it optimizes knowing the fast player will react, like a Stackelberg leader (who moves first and anticipates the follower). This trick, called <b>two-timescale learning</b> (Borkar 1997), is used to stabilize the training of GANs and of "actor–critic" AI algorithms.</p>
+<p>In a purely rotating game, making one player faster does not remove the rotation by itself. But combined with a small amount of friction (called regularization), it converges, while equal-speed simultaneous learning spirals out.</p>
+<p class="key">Delays shrink the stable learning speed: $g &lt; 2\sin(\pi/(2(2d+1)))$, halving it for a one-period delay. Moderate memory stabilizes; separating timescales turns games into nested optimization.</p>
+<p>The simulator shows the stability boundary and trajectories for each delay.</p>
 <div class="derive"><h4>Key points</h4>
-<ul><li>Change the game when you cannot change the algorithms.</li>
-<li>Remedies: slower updates, shared rewards, caps and taxes, decreasing steps, audits.</li>
-<li>A quadratic penalty shifts $H$ to $H - \gamma I$, damping rotation.</li>
-<li>Step sizes with $\sum\eta_t = \infty$ and $\sum\eta_t^2 &lt; \infty$ make learning follow the flow.</li></ul></div>`;
+<ul><li>Delayed learning: $z(t+1) = z(t) - g\,z(t - d)$.</li>
+<li>Stable iff $g &lt; 2\sin(\pi/(2(2d+1)))$: 2, 1, 0.618, 0.445 for $d$ = 0, 1, 2, 3.</li>
+<li>Delays cause slow oscillations (Neimark–Sacker), not flips.</li>
+<li>Moderate memory stabilizes; two learning speeds turn games into nested optimization.</li></ul></div>`;
