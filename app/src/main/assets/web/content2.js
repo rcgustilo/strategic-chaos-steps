@@ -291,7 +291,7 @@ $$\frac{r-3}{2} < K < 1$$
 <tr><td>Rotation (zero-sum-like structure)</td><td>Add a common-interest component: shared rewards, cooperative contracts, so the game moves toward a potential game</td></tr>
 <tr><td>Chaos from strong competition</td><td>Caps, quotas or taxes that make payoffs more concave around the target (Pigouvian taxes)</td></tr>
 <tr><td>Learning that needs to settle eventually</td><td>Decreasing step sizes $\eta_t \to 0$ with $\sum \eta_t = \infty$: stochastic approximation tracks the continuous dynamics (Benaïm 1999)</td></tr>
-<tr><td>Collusion by algorithms</td><td>Monitoring, mandated exploration, or randomized audits (Module 9)</td></tr></table>
+<tr><td>Collusion by algorithms</td><td>Monitoring, mandated exploration, or randomized audits (Module 10)</td></tr></table>
 <p>Concavity helps because if a regulator adds a quadratic penalty $-\frac{\gamma}{2}(q_i - \bar q)^2$ to each payoff, the game Jacobian gets an extra $-\gamma I$, which shifts every eigenvalue's real part to the left and strengthens the climbing part relative to rotation.</p>`,
       formulas: [{ name: "Stochastic approximation step sizes", tex: R`\eta_t\to0,\quad \sum_t\eta_t=\infty,\quad \sum_t\eta_t^2<\infty` }, { name: "Concavity shift", tex: R`H\ \to\ H-\gamma I` }],
       quiz: [
@@ -371,7 +371,7 @@ $$e_i(t+1) = e_i + \alpha\, e_i\,\frac{\partial V_i}{\partial e_i}$$
 <ul><li><b>Peer evaluation</b>: students learn how others grade and adjust their own grading (strategic inflation or deflation). The dynamics can converge to honest grading or cycle between lenient and harsh norms, depending on how scores are aggregated.</li>
 <li><b>Effort and grading policies</b>: students adapt effort to the teacher's grading rule while teachers adapt the rule to observed performance: a two-sided learning game with possible oscillations.</li>
 <li><b>Promotion tournaments</b>: employees adapt effort and sabotage to promotion rules; firms adapt the rules. Learning dynamics can explain cycles of over-competition and burnout.</li></ul>
-<p>Method: write the game (payoffs), choose a plausible learning rule (often fictitious play, reinforcement learning or gradient adjustment), derive the Jacobian at the equilibrium, then simulate. The design question is always the same as Module 8: which rule (mechanism) makes good behaviour <b>stable</b>, not just an equilibrium.</p>`,
+<p>Method: write the game (payoffs), choose a plausible learning rule (often fictitious play, reinforcement learning or gradient adjustment), derive the Jacobian at the equilibrium, then simulate. The design question is always the same as Module 9: which rule (mechanism) makes good behaviour <b>stable</b>, not just an equilibrium.</p>`,
       formulas: [],
       quiz: [
         { q: "In mechanism design for learning agents, the key question is…", options: ["Is good behaviour an equilibrium?", "Is good behaviour an equilibrium AND stable under the agents' learning?", "How many agents are there?", "What is the average payoff?"], a: 1, why: "An equilibrium that learning never reaches is of little practical use." },
@@ -456,7 +456,7 @@ for k in [0.0, 0.2, 0.3, 0.44]:
         { q: "In the script, what does run() return when output leaves the feasible region?", options: ["The Nash point", "An empty list and NaN (learning collapsed)", "Zero", "An error"], a: 1, why: "It flags collapse instead of plotting meaningless numbers." },
         { q: "Why publish code with a DOI?", options: ["It is required by law", "It makes the work reproducible and citable", "It hides the code", "It speeds up Python"], a: 1, why: "Reproducible, citable code builds trust and citations." }
       ] },
-    { id: "m10l3", title: "Writing the tutorial paper",
+    { id: "m10l3", title: "Writing the survey paper",
       body: R`<p>A tutorial/review paper titled <b>“Chaos and Stability in Multi-Agent Learning: A Control-Theoretic Tutorial”</b> can follow exactly the structure of this app:</p>
 <table class="tbl"><tr><th>Section</th><th>Content</th><th>App module</th></tr>
 <tr><td>1. Introduction</td><td>Interacting learning agents; equilibrium vs dynamics; contributions</td><td>1</td></tr>

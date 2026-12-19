@@ -245,7 +245,7 @@ EXTRAS.m9l3 = {
 <tr><td>2</td><td>Keeps pushing that style</td><td>Learns to catch that style</td></tr>
 <tr><td>3</td><td>Switches to another style</td><td>Caught off guard again</td></tr>
 <tr><td>…</td><td colspan="2">The chase repeats: the rotating part of the game</td></tr></table>
-<p>Optimistic updates and extragradient (Module 8) damp this chase by anticipating the other network's next move.</p>` }],
+<p>Optimistic updates and extragradient (Module 9) damp this chase by anticipating the other network's next move.</p>` }],
   disc: [
     { q: "Why is multi-agent reinforcement learning harder than single-agent learning?", a: "Each agent's environment includes the other learning agents, so it keeps changing. What was a good action yesterday may be bad today." },
     { q: "Where might interacting AI agents appear in your daily life soon?", a: "Shopping assistants negotiating prices, recommendation systems competing for attention, automated trading, AI agents booking travel. Each may adapt to the others." }
@@ -274,7 +274,7 @@ EXTRAS.m9l5 = {
 <tr><td>2</td><td>Some inflate grades for friends</td><td>A few more start inflating</td></tr>
 <tr><td>3</td><td>Inflation common; honest graders feel cheated</td><td>Inflation spreads</td></tr>
 <tr><td>4</td><td>Teacher adds a rule: grades far from the group median are reviewed</td><td>Honest grading returns</td></tr></table>
-<p>The rule in semester 4 acts like the penalty of Module 8: it makes honest grading the stable outcome of everyone's adaptation.</p>` }],
+<p>The rule in semester 4 acts like the penalty of Module 9: it makes honest grading the stable outcome of everyone's adaptation.</p>` }],
   disc: [
     { q: "Why is it not enough for honest grading to be an equilibrium?", a: "If small deviations grow (unstable), the group drifts away and may never return. Good rules make honesty an attractor that pulls the group back." },
     { q: "Describe a rule at work or school that stabilizes good behaviour.", a: "Examples: peer reviews that are checked against others, rotating responsibilities, transparent workload tracking, deadlines with automatic small penalties." }

@@ -175,3 +175,4 @@ details.numsrc[open] summary { margin-bottom: 6px; }
 .fig { margin: 8px 0 4px; }
 .figcap { font-size: .85em; color: var(--muted); line-height: 1.45; margin-top: 4px; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.body h3 { margin: 18px 0 6px; }

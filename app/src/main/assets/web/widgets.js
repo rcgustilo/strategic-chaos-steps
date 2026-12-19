@@ -660,12 +660,14 @@ var W = (function () {
 
   return {
     mount: function (name, el, opts) {
+      if (name && name.slice(0, 3) === "nx_" && window.W2 && W2.mount) { W2.mount(name, el, opts || {}); return; }
       if (!REG[name]) return;
       try {
         REG[name](el, opts || {});
         if (WHY[name]) el.appendChild(whyBox(WHY[name]));
       } catch (e) { el.innerHTML = "<p class='bad'>This interactive part could not load: " + e.message + "</p>"; }
     },
-    lineChart: lineChart, barChart: barChart, h: h, fmt: fmt
+    lineChart: lineChart, barChart: barChart, h: h, fmt: fmt,
+    slider: slider, select: select, info: info, pill: pill, put: put, chartBox: chartBox, canvasPlot: canvasPlot, css: css, whyBox: whyBox
   };
 })();
